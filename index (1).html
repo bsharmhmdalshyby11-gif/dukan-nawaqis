@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5e34">
+<title>نظام نواقص دكان العطار</title>
+<link id="appManifest" rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-main.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta id="appleTitle" name="apple-mobile-web-app-title" content="المؤسس">
+<script>
+/* Same main link, separate installable identities: the founder app and
+   each branch app have their own manifest id/name/icon, so Chrome can
+   install the founder and فرع المنار side by side on one phone. */
+(function(){
+ var b=new URLSearchParams(location.search).get("branch");
+ var map={manar:["manifest-manar.json","apple-touch-icon-manar.png","فرع المنار","نظام نواقص فرع المنار"],
+          raghama:["manifest-raghama.json","apple-touch-icon-raghama.png","فرع الرغامة","نظام نواقص فرع الرغامة"],
+          sanabil:["manifest-sanabil.json","apple-touch-icon-sanabil.png","فرع السنابل","نظام نواقص فرع السنابل"]};
+ if(map[b]){
+  document.getElementById("appManifest").href=map[b][0];
+  document.getElementById("appleIcon").href=map[b][1];
+  document.getElementById("appleTitle").content=map[b][2];
+  document.title=map[b][3];
+ }
+})();
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f6f3;color:#14231a}
+header{background:#0b5e34;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}header .sub{opacity:.85;font-size:13px;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+button{background:#0b5e34;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:16px;cursor:pointer}
+button.sec{background:#e6efe9;color:#0b5e34}button.danger{background:#b3261e}button.warn{background:#e8a13a;color:#231600}
+button:disabled{opacity:.5}
+:root{--brand:#0b5e34}header{background:var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+button{background:var(--brand)}button.sec{background:#e6efe9;color:var(--brand)}
+.card{border:1px solid #e2ece4}.hero{background:linear-gradient(135deg,var(--brand),#123d26);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
+.hero h2{margin:0 0 6px;font-size:24px}.hero .small{color:#d8ecdd}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat .card{flex:1;min-width:100px;text-align:center}
+.stat b{font-size:24px;color:var(--brand);display:block}
+input[type=color]{height:52px;padding:4px}
+input,select{width:100%;padding:12px;border:1px solid #c9d6cd;border-radius:10px;font-size:16px;margin:6px 0 12px;background:#fff}
+label{font-size:14px;color:#3c5546}
+.pin{font-size:30px;text-align:center;letter-spacing:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dept{display:block;width:100%;text-align:start;background:#fff;color:#14231a;border:1px solid #dbe7de;padding:16px}
+.dept b{font-size:17px}.dept span{display:block;color:#5a7263;font-size:13px;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th{background:#dff0e4;color:#0b5e34;padding:10px 6px;font-size:14px}
+td{padding:8px 6px;border-top:1px solid #eef3ef;vertical-align:middle}
+td img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.orig{color:#7a8a7f;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:13px;color:#5a7263}.err{color:#b3261e}.ok{color:#0b5e34}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+.modal.open{display:flex}.sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:700px){.modal{align-items:center;justify-content:center}.sheet{max-width:520px;border-radius:18px}}
+.langbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.langbar button{padding:8px 12px;font-size:14px;background:#e6efe9;color:#0b5e34}
+.langbar button.on{background:#0b5e34;color:#fff}
+.totals{display:flex;gap:10px}.totals .card{flex:1;text-align:center;margin:0}
+.totals b{font-size:22px;color:#0b5e34;display:block}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #eef3ef}
+body{background:linear-gradient(180deg,#eef4ef,#f7faf7 220px)}
+header{border-bottom:3px solid rgba(255,255,255,.25)}
+.card{border-radius:16px}
+.sectionTitle{display:flex;align-items:center;gap:8px;font-size:19px;margin:18px 0 10px}
+.sectionTitle:before{content:"";width:6px;height:22px;border-radius:3px;background:var(--brand)}
+.navChips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.navChips a{text-decoration:none;background:#fff;border:1px solid #d7e5da;color:var(--brand);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.branchCard{border-top:6px solid var(--bc,#0b5e34)}
+.branchHead{display:flex;align-items:center;gap:10px}
+.branchHead img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:#e6efe9;color:#0b5e34}
+.badge.exp{background:#fdecea;color:#b3261e}.badge.warnB{background:#fff4e0;color:#8a5a00}
+.loginHero{text-align:center;padding:26px 18px}
+.loginHero img{width:92px;height:92px;border-radius:22px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.loginHero h2{margin:10px 0 4px;font-size:24px}
+table.subs th,table.subs td{font-size:13px;text-align:center}
+.colorDot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #ccc}
+</style>
+</head>
+<body>
+<header><div style="display:flex;align-items:center;gap:10px"><img id="appIcon" src="icon-main-192.png" alt="" style="width:42px;height:42px;border-radius:10px"><div><h1 id="ttl">نظام نواقص دكان العطار</h1><div class="sub" id="sub"></div></div></div></header>
+<main id="app"><div class="card">جارٍ فتح النظام…</div></main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+"use strict";
+/* ===== config ===== */
+const PRIV="93b0fe2653e39ff5415a3c7c7ba27a74738fabbe21b4abdafe062823732d2c02";
+const APP="dukan3bff3b495e5a6578a8";
+const RELAYS=["wss://relay.damus.io","wss://nos.lol","wss://relay.primal.net","wss://offchain.pub"];
+const DEPTS=[
+ {id:"nuts",ar:"المكسرات والبن"},
+ {id:"sweets",ar:"الحلويات"},
+ {id:"teas",ar:"الشواهي"},
+ {id:"herbs",ar:"الأعشاب والبهارات"},
+ {id:"beauty",ar:"التجميل"},
+ {id:"dates",ar:"التمور"}];
+const BRANCHES=[
+ {id:"manar",ar:"فرع المنار"},
+ {id:"raghama",ar:"فرع الرغامة"},
+ {id:"sanabil",ar:"فرع السنابل"}];
+const URL_BRANCH=new URLSearchParams(location.search).get("branch");
+const branchDef=()=>({managerPin:"1234",pins:{nuts:"1111",sweets:"2222",teas:"3333",herbs:"4444",beauty:"5555",dates:"6666"},
+ disabled:{},managerDisabled:false,active:true,deptLang:{}});
+const DEFAULTS={founderPin:"9999",halalPin:"8888",purchasingPin:"7777",halalDisabled:false,purchasingDisabled:false,systemStopped:false,
+ brand:{name:"دكان العطار",logo:"",color:"#0b5e34"},
+ clients:[{id:"dukan",name:"دكان العطار"}],
+ branchList:BRANCHES.map(b=>({id:b.id,ar:b.ar,clientId:"dukan",
+   color:{manar:"#1565c0",raghama:"#212121",sanabil:"#c62828"}[b.id]||"#0b5e34",logo:""})),
+ subscriptions:[],
+ branches:{manar:branchDef(),raghama:branchDef(),sanabil:branchDef()},suppliers:[]};
+const allBranches=()=>(settings.branchList&&settings.branchList.length?settings.branchList:BRANCHES);
+const brandName=()=>(settings.brand&&settings.brand.name)||"دكان العطار";
+const clientName=id=>((settings.clients||[]).find(c=>c.id===id)||{}).name||brandName();
+const B=id=>{if(!settings.branches[id])settings.branches[id]=branchDef();return settings.branches[id]};
+const branchName=id=>(allBranches().find(b=>b.id===id)||{}).ar||id||"";
+const BRANCH_COLOR_FALLBACK={manar:"#1565c0",raghama:"#212121",sanabil:"#c62828"};
+const branchEntry=id=>allBranches().find(b=>b.id===id)||{};
+const branchColor=id=>branchEntry(id).color||BRANCH_COLOR_FALLBACK[id]||(settings.brand&&settings.brand.color)||"#0b5e34";
+const branchLogo=id=>branchEntry(id).logo||"";
+const branchClientId=id=>branchEntry(id).clientId||"dukan";
+/* ===== subscriptions (owner-controlled, per client) =====
+   No subscription record = open (existing clients keep working until
+   the owner sets a subscription). A record whose end passed stops
+   that client's branches (manager + departments) until renewed. */
+const subscriptions=()=>settings.subscriptions||(settings.subscriptions=[]);
+function clientSub(clientId){
+ const list=subscriptions().filter(x=>x.clientId===clientId);
+ if(!list.length)return null;
+ return list.slice().sort((a,b)=>(b.end||0)-(a.end||0))[0];
+}
+function subStatus(clientId){
+ const c=(settings.clients||[]).find(x=>x.id===clientId);
+ if(c&&c.subSuspended)return{state:"suspended",sub:clientSub(clientId)};
+ const sub=clientSub(clientId);
+ if(!sub)return{state:"open",sub:null};
+ const now=Date.now();
+ if(now>sub.end)return{state:"expired",sub};
+ const daysLeft=Math.ceil((sub.end-now)/86400000);
+ return{state:daysLeft<=30?"ending":"active",sub,daysLeft};
+}
+const clientActive=clientId=>!["expired","suspended"].includes(subStatus(clientId).state);
+const branchSubActive=id=>clientActive(branchClientId(id));
+const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("ar-SA-u-ca-gregory",{year:"numeric",month:"long",day:"numeric"}):"—";
+function subBadge(clientId){
+ const st=subStatus(clientId);
+ if(st.state==="open")return `<span class="badge">اشتراك مفتوح</span>`;
+ if(st.state==="suspended")return `<span class="badge exp">الاشتراك موقوف من صاحب النظام ⛔</span>`;
+ if(st.state==="expired")return `<span class="badge exp">انتهى الاشتراك ${fmtDate(st.sub.end)} ⛔</span>`;
+ if(st.state==="ending")return `<span class="badge warnB">الاشتراك ينتهي بعد ${st.daysLeft} يوم (${fmtDate(st.sub.end)})</span>`;
+ return `<span class="badge">اشتراك فعّال — باقي ${st.daysLeft} يوم</span>`;
+}
+const LANGS={ar:"العربية",ur:"اردو",bn:"বাংলা",en:"English",hi:"हिन्दी"};
+const T={
+ ar:{pin:"أدخل رمز الدخول",enter:"دخول",wrong:"الرمز غير صحيح",stopped:"النظام متوقف من صاحب النظام",deptStopped:"هذا القسم متوقف حاليًا من صاحب النظام",managerOff:"حساب مسؤول الفرع موقوف من صاحب النظام",logout:"خروج",depts:"الأقسام",items:"صنف",add:"إضافة صنف",edit:"تعديل",del:"حذف",save:"حفظ",cancel:"إلغاء",name:"اسم الصنف",stock:"المخزون (كيلو)",order:"الطلب الحالي (كيلو)",photo:"صورة الصنف",camera:"الكاميرا",gallery:"الاستوديو",search:"بحث…",copy:"نسخ نص الجدول",copied:"اننسخ الجدول ✓",whats:"إرسال عبر واتساب",totalItems:"الأصناف",totalStock:"إجمالي المخزون",totalOrder:"إجمالي الطلب",empty:"لا توجد أصناف مسجلة",owner:"صاحب النظام",manager:"مسؤول الفرع",ownerPanel:"لوحة صاحب النظام",pins:"رموز الدخول",stopSystem:"إيقاف النظام كاملًا",startSystem:"تشغيل النظام",disable:"تعطيل",enable:"تفعيل",confirmDel:"حذف هذا الصنف؟",saving:"جارٍ الحفظ…",saved:"تم الحفظ ✓",conn:"متصل",connecting:"جارٍ الاتصال…",untranslated:"لم تُترجم للعربية بعد",spoilage:"قسم التوالف",addSpoilage:"إضافة توالف",expiry:"تاريخ الانتهاء",qty:"الكمية",note:"ملاحظة",deptCol:"القسم",emptySpoilage:"لا توجد توالف مسجلة",mySpoilage:"توالفي فقط",allSpoilage:"كل التوالف",returns:"قسم المرتجعات",addReturns:"إضافة مرتجع",emptyReturns:"لا توجد مرتجعات مسجلة",myReturns:"مرتجعاتي فقط",allReturns:"كل المرتجعات",reason:"سبب الإرجاع (ملاحظة)",lang:"لغة القسم"},
+ ur:{pin:"داخلے کا کوڈ درج کریں",enter:"داخل ہوں",wrong:"کوڈ غلط ہے",stopped:"سسٹم مالک کی طرف سے بند ہے",deptStopped:"یہ شعبہ مالک کی طرف سے بند ہے",managerOff:"مینیجر اکاؤنٹ بند ہے",logout:"باہر نکلیں",depts:"شعبے",items:"اشیاء",add:"شے شامل کریں",edit:"تبدیل",del:"حذف",save:"محفوظ کریں",cancel:"منسوخ",name:"شے کا نام",stock:"اسٹاک (کلو)",order:"موجودہ آرڈر (کلو)",photo:"شے کی تصویر",camera:"کیمرہ",gallery:"گیلری",search:"تلاش…",copy:"جدول نقل کریں",copied:"نقل ہو گیا ✓",whats:"واٹس ایپ بھیجیں",totalItems:"اشیاء",totalStock:"کل اسٹاک",totalOrder:"کل آرڈر",empty:"کوئی شے درج نہیں",owner:"مالک",manager:"جنرل مینیجر",ownerPanel:"مالک پینل",pins:"کوڈز",stopSystem:"سسٹم بند کریں",startSystem:"سسٹم چلائیں",disable:"بند کریں",enable:"چلائیں",confirmDel:"یہ شے حذف کریں؟",saving:"محفوظ ہو رہا ہے…",saved:"محفوظ ✓",conn:"منسلک",connecting:"منسلک ہو رہا ہے…",untranslated:"ابھی ترجمہ نہیں ہوا",spoilage:"خراب اشیاء",addSpoilage:"خراب شے شامل کریں",expiry:"ختم ہونے کی تاریخ",qty:"مقدار",note:"نوٹ",deptCol:"شعبہ",emptySpoilage:"کوئی خراب شے نہیں",mySpoilage:"میری خراب اشیاء",allSpoilage:"تمام خراب اشیاء",returns:"واپسی کا شعبہ",addReturns:"واپسی شامل کریں",emptyReturns:"کوئی واپسی درج نہیں",myReturns:"میری واپسیاں",allReturns:"تمام واپسیاں",reason:"واپسی کی وجہ (نوٹ)",lang:"شعبے کی زبان"},
+ bn:{pin:"প্রবেশ কোড দিন",enter:"প্রবেশ",wrong:"কোড ভুল",stopped:"মালিক সিস্টেম বন্ধ রেখেছেন",deptStopped:"এই বিভাগ বন্ধ আছে",managerOff:"ম্যানেজার অ্যাকাউন্ট বন্ধ",logout:"বের হোন",depts:"বিভাগ",items:"পণ্য",add:"পণ্য যোগ করুন",edit:"সম্পাদনা",del:"মুছুন",save:"সংরক্ষণ",cancel:"বাতিল",name:"পণ্যের নাম",stock:"মজুদ (কেজি)",order:"বর্তমান অর্ডার (কেজি)",photo:"পণ্যের ছবি",camera:"ক্যামেরা",gallery:"গ্যালারি",search:"খুঁজুন…",copy:"টেবিল কপি করুন",copied:"কপি হয়েছে ✓",whats:"হোয়াটসঅ্যাপে পাঠান",totalItems:"পণ্য",totalStock:"মোট মজুদ",totalOrder:"মোট অর্ডার",empty:"কোনো পণ্য নেই",owner:"মালিক",manager:"জেনারেল ম্যানেজার",ownerPanel:"মালিক প্যানেল",pins:"কোডসমূহ",stopSystem:"সিস্টেম বন্ধ করুন",startSystem:"সিস্টেম চালু করুন",disable:"বন্ধ করুন",enable:"চালু করুন",confirmDel:"এই পণ্য মুছবেন?",saving:"সংরক্ষণ হচ্ছে…",saved:"সংরক্ষিত ✓",conn:"সংযুক্ত",connecting:"সংযোগ হচ্ছে…",untranslated:"এখনো অনুবাদ হয়নি",spoilage:"নষ্ট পণ্য",addSpoilage:"নষ্ট পণ্য যোগ করুন",expiry:"মেয়াদ শেষের তারিখ",qty:"পরিমাণ",note:"নোট",deptCol:"বিভাগ",emptySpoilage:"কোনো নষ্ট পণ্য নেই",mySpoilage:"আমার নষ্ট পণ্য",allSpoilage:"সব নষ্ট পণ্য",returns:"ফেরত বিভাগ",addReturns:"ফেরত যোগ করুন",emptyReturns:"কোনো ফেরত নেই",myReturns:"আমার ফেরত",allReturns:"সব ফেরত",reason:"ফেরতের কারণ (নোট)",lang:"বিভাগের ভাষা"},
+ en:{pin:"Enter access code",enter:"Enter",wrong:"Wrong code",stopped:"System stopped by the owner",deptStopped:"This department is stopped by the owner",managerOff:"Manager account is disabled",logout:"Log out",depts:"Departments",items:"items",add:"Add item",edit:"Edit",del:"Delete",save:"Save",cancel:"Cancel",name:"Item name",stock:"Stock (kg)",order:"Current order (kg)",photo:"Item photo",camera:"Camera",gallery:"Gallery",search:"Search…",copy:"Copy table text",copied:"Copied ✓",whats:"Send via WhatsApp",totalItems:"Items",totalStock:"Total stock",totalOrder:"Total order",empty:"No items recorded",owner:"System owner",manager:"General manager",ownerPanel:"Owner panel",pins:"Access codes",stopSystem:"Stop whole system",startSystem:"Start system",disable:"Disable",enable:"Enable",confirmDel:"Delete this item?",saving:"Saving…",saved:"Saved ✓",conn:"Connected",connecting:"Connecting…",untranslated:"Not translated yet",spoilage:"Spoilage section",addSpoilage:"Add spoilage",expiry:"Expiry date",qty:"Quantity",note:"Note",deptCol:"Department",emptySpoilage:"No spoilage recorded",mySpoilage:"My spoilage only",allSpoilage:"All spoilage",returns:"Returns section",addReturns:"Add return",emptyReturns:"No returns recorded",myReturns:"My returns only",allReturns:"All returns",reason:"Return reason (note)",lang:"Department language"},
+ hi:{pin:"प्रवेश कोड डालें",enter:"प्रवेश करें",wrong:"कोड गलत है",stopped:"मालिक ने सिस्टम बंद किया है",deptStopped:"यह विभाग बंद है",managerOff:"मैनेजर खाता बंद है",logout:"बाहर निकलें",depts:"विभाग",items:"वस्तुएँ",add:"वस्तु जोड़ें",edit:"बदलें",del:"हटाएँ",save:"सहेजें",cancel:"रद्द करें",name:"वस्तु का नाम",stock:"स्टॉक (किलो)",order:"वर्तमान ऑर्डर (किलो)",photo:"वस्तु की फोटो",camera:"कैमरा",gallery:"गैलरी",search:"खोजें…",copy:"तालिका कॉपी करें",copied:"कॉपी हो गया ✓",whats:"व्हाट्सएप भेजें",totalItems:"वस्तुएँ",totalStock:"कुल स्टॉक",totalOrder:"कुल ऑर्डर",empty:"कोई वस्तु नहीं",owner:"मालिक",manager:"जनरल मैनेजर",ownerPanel:"मालिक पैनल",pins:"कोड",stopSystem:"सिस्टम बंद करें",startSystem:"सिस्टम चालू करें",disable:"बंद करें",enable:"चालू करें",confirmDel:"यह वस्तु हटाएँ?",saving:"सहेजा जा रहा है…",saved:"सहेजा गया ✓",conn:"जुड़ा हुआ",connecting:"जुड़ रहा है…",untranslated:"अभी अनुवाद नहीं हुआ",spoilage:"खराब सामान",addSpoilage:"खराब सामान जोड़ें",expiry:"समाप्ति तिथि",qty:"मात्रा",note:"नोट",deptCol:"विभाग",emptySpoilage:"कोई खराब सामान नहीं",mySpoilage:"मेरा खराब सामान",allSpoilage:"सारा खराब सामान",returns:"वापसी विभाग",addReturns:"वापसी जोड़ें",emptyReturns:"कोई वापसी नहीं",myReturns:"मेरी वापसी",allReturns:"सभी वापसी",reason:"वापसी का कारण (नोट)",lang:"विभाग की भाषा"}
+};
+/* built-in dictionary for common items (guaranteed translation) */
+const DICT={
+ "نمکین بادام":"لوز مملح","بادام":"لوز","پستہ":"فستق","نمکین پستہ":"فستق مملح","کاجو":"كاجو","کھجور":"تمر","ہلدی":"كركم","مرچ":"فلفل","چینی":"سكر","چاول":"أرز","آٹا":"دقيق","قهوہ":"قهوة","چائے":"شاي","شہد":"عسل","زیتون کا تیل":"زيت زيتون","اخروٹ":"جوز","کشمش":"زبيب","الائچی":"هيل","دار چینی":"قرفة","زیرہ":"كمون","دھنیا":"كزبرة","لونگ":"قرنفل","کیسر":"زعفران","ناریل":"جوز الهند","تل":"سمسم","مونگ پھلی":"فول سوداني","چاکلیٹ":"شوكولاتة","بسکٹ":"بسكويت","دودھ":"حليب","مکھن":"زبدة","پنیر":"جبن","صابن":"صابون","شیمپو":"شامبو",
+ "কাজু বাদাম":"كاجو","বাদাম":"لوز","পেস্তা":"فستق","খেজুর":"تمر","হলুদ":"كركم","মরিচ":"فلفل","চিনি":"سكر","চাল":"أرز","আটা":"دقيق","কফি":"قهوة","চা":"شاي","মধু":"عسل","আখরোট":"جوز","কিশমিশ":"زبيب","এলাচ":"هيل","দারুচিনি":"قرفة","জিরা":"كمون","ধনে":"كزبرة","লবঙ্গ":"قرنفل","জাফরান":"زعفران","নারকেল":"جوز الهند","তিল":"سمسم","চিনাবাদাম":"فول سوداني","চকলেট":"شوكولاتة","বিস্কুট":"بسكويت","দুধ":"حليب","মাখন":"زبدة","পনির":"جبن","সাবান":"صابون","শ্যাম্পু":"شامبو",
+ "खजूर":"تمر","बादाम":"لوز","नमकीन बादाम":"لوز مملح","पिस्ता":"فستق","काजू":"كاجو","हल्दी":"كركم","मिर्च":"فلفل","चीनी":"سكر","चावल":"أرز","आटा":"دقيق","कॉफी":"قهوة","चाय":"شاي","शहद":"عسل","अखरोट":"جوز","किशमिश":"زبيب","इलायची":"هيل","दालचीनी":"قرفة","जीरा":"كمون","धनिया":"كزبرة","लौंग":"قرنفل","केसर":"زعفران","नारियल":"جوز الهند","तिल":"سمسم","मूंगफली":"فول سوداني","चॉकलेट":"شوكولاتة","बिस्कुट":"بسكويت","दूध":"حليب","मक्खन":"زبدة","पनीर":"جبن","साबुन":"صابون","शैम्पू":"شامبو",
+ "salted almonds":"لوز مملح","almonds":"لوز","salted pistachios":"فستق مملح","pistachios":"فستق","cashew":"كاجو","cashews":"كاجو","dates":"تمر","turmeric":"كركم","pepper":"فلفل","sugar":"سكر","rice":"أرز","flour":"دقيق","coffee":"قهوة","tea":"شاي","honey":"عسل","walnuts":"جوز","raisins":"زبيب","cardamom":"هيل","cinnamon":"قرفة","cumin":"كمون","coriander":"كزبرة","cloves":"قرنفل","saffron":"زعفران","coconut":"جوز الهند","sesame":"سمسم","peanuts":"فول سوداني","chocolate":"شوكولاتة","biscuits":"بسكويت","milk":"حليب","butter":"زبدة","cheese":"جبن","soap":"صابون","shampoo":"شامبو"
+};
+
+/* ===== schnorr (BIP340) ===== */
+const P=2n**256n-2n**32n-977n, N=0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+const Gx=0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n,
+      Gy=0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+const mod=(a,m=P)=>((a%m)+m)%m;
+const powm=(a,e,m=P)=>{let r=1n;a=mod(a,m);while(e){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r};
+const inv=(a,m=P)=>powm(a,m-2n,m);
+function addPt(p,q){if(!p)return q;if(!q)return p;const[x1,y1]=p,[x2,y2]=q;
+ if(x1===x2&&mod(y1+y2)===0n)return null;
+ const l=x1===x2?mod(3n*x1*x1*inv(2n*y1)):mod((y2-y1)*inv(x2-x1));
+ const x=mod(l*l-x1-x2);return[x,mod(l*(x1-x)-y1)]}
+function mulPt(k,p=[Gx,Gy]){let r=null;while(k){if(k&1n)r=addPt(r,p);p=addPt(p,p);k>>=1n}return r}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const unhex=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
+const sha=async(...parts)=>{let len=parts.reduce((s,p)=>s+p.length,0),buf=new Uint8Array(len),o=0;
+ for(const p of parts){buf.set(p,o);o+=p.length}return new Uint8Array(await crypto.subtle.digest("SHA-256",buf))};
+const tagged=async(tag,...parts)=>{const t=await sha(new TextEncoder().encode(tag));return sha(t,t,...parts)};
+const big32=n=>unhex(n.toString(16).padStart(64,"0"));
+let PUB=null;
+async function initKeys(){let d=BigInt("0x"+PRIV);const pt=mulPt(d);if(pt[1]%2n===1n)d=N-d;
+ PUB=pt[0].toString(16).padStart(64,"0");return d}
+async function signEvent(ev){
+ const d=await initKeys();
+ const ser=JSON.stringify([0,PUB,ev.created_at,ev.kind,ev.tags,ev.content]);
+ const id=hex(await sha(new TextEncoder().encode(ser)));
+ const aux=crypto.getRandomValues(new Uint8Array(32));
+ const t=big32(d^BigInt("0x"+hex(await tagged("BIP0340/aux",aux))));
+ const rand=await tagged("BIP0340/nonce",t,big32(BigInt("0x"+PUB)),unhex(id));
+ let k=mod(BigInt("0x"+hex(rand)),N);const R=mulPt(k);if(R[1]%2n===1n)k=N-k;
+ const e=mod(BigInt("0x"+hex(await tagged("BIP0340/challenge",big32(R[0]),big32(BigInt("0x"+PUB)),unhex(id)))),N);
+ const sig=hex(big32(R[0]))+hex(big32(mod(k+e*d,N)));
+ return{id,pubkey:PUB,created_at:ev.created_at,kind:ev.kind,tags:ev.tags,content:ev.content,sig};
+}
+
+/* ===== state & relays ===== */
+let settings=JSON.parse(JSON.stringify(DEFAULTS));
+let items={}; /* id -> item */
+let tombstones={}; /* id -> deletedAt ms; separate delete markers, never rejected as old */
+let seen={};  /* dtag -> created_at */
+let sockets=[],connected=0;
+let session=null; /* {role:'owner'|'manager'|'dept',branch,dept} memory only */
+let view={screen:"login",branch:URL_BRANCH,dept:null,search:""};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lang(){if(!session||session.role!=="dept")return "ar";return B(session.branch).deptLang[session.dept]||"ar"}
+const t=k=>(T[lang()]||T.ar)[k]||T.ar[k]||k;
+const ROLE_AR={owner:"صاحب النظام",halal:"صاحب الحلال",purchasing:"مسؤول المشتريات",manager:"مسؤول الفرع"};
+const canEdit=()=>session&&["owner","manager","dept"].includes(session.role);
+const canSeeAll=()=>session&&["owner","halal","purchasing"].includes(session.role);
+const canSeeAllRole=r=>["owner","halal","purchasing"].includes(r);
+const STATUS_AR={"":"مسجّل — بانتظار اعتماد مسؤول الفرع",manager:"اعتمده مسؤول الفرع — بانتظار المشتريات",purchasing:"معتمد من المشتريات ✓",rejected:"مرفوض من المشتريات"};
+const SPOILAGE_STATUS_AR={"":"مسجّل — بانتظار اعتماد صاحب الحلال",halal:"معتمد من صاحب الحلال ✓","halal-rejected":"مرفوض من صاحب الحلال"};
+const RETURNS_STATUS_AR={"":"مسجّل — بانتظار اعتماد مسؤول الفرع",manager:"اعتمده مسؤول الفرع — وصل لمسؤول المشتريات",purchasing:"استلمه مسؤول المشتريات ✓",rejected:"مرفوض من المشتريات"};
+const statusBadge=it=>`<div class="small"><b>${(it.kind==="spoilage"?SPOILAGE_STATUS_AR:it.kind==="returns"?RETURNS_STATUS_AR:STATUS_AR)[it.status||""]||""}</b></div>`;
+function approvalButtons(it){
+ if(!session)return "";
+ const st=it.status||"";
+ /* Spoilage is approved by صاحب الحلال only (owner has all permissions),
+    never by مسؤول الفرع or مسؤول المشتريات. */
+ if(it.kind==="spoilage"){
+  if(["halal","owner"].includes(session.role)&&(st===""||st==="halal-rejected"))
+   return `<button onclick="setItemStatus('${it.id}','halal')">اعتماد التوالف — صاحب الحلال ✓</button>
+       <button class="danger" onclick="setItemStatus('${it.id}','halal-rejected')">رفض</button>`;
+  return "";
+ }
+ /* Returns are approved by مسؤول الفرع only (owner has all permissions),
+    never by صاحب الحلال; after approval they reach مسؤول المشتريات. */
+ if(it.kind==="returns"){
+  let h="";
+  if(["manager","owner"].includes(session.role)&&(st===""||st==="rejected"))
+   h+=`<button onclick="setItemStatus('${it.id}','manager')">اعتماد المرتجع — مسؤول الفرع ✓</button>`;
+  if((session.role==="purchasing"||session.role==="owner")&&st==="manager")
+   h+=`<button onclick="setItemStatus('${it.id}','purchasing')">استلام المرتجع ✓</button>
+       <button class="danger" onclick="setItemStatus('${it.id}','rejected')">رفض</button>`;
+  return h;
+ }
+ let h="";
+ if(["manager","owner"].includes(session.role)&&(st===""||st==="rejected"))
+   h+=`<button onclick="setItemStatus('${it.id}','manager')">اعتماد</button>`;
+ if(session.role==="halal"&&(st===""||st==="rejected"))
+   h+=`<button disabled title="عرض فقط">اعتماد (عرض فقط)</button>`;
+ if((session.role==="purchasing"||session.role==="owner")&&st==="manager")
+   h+=`<button onclick="setItemStatus('${it.id}','purchasing')">قبول / اعتماد البضاعة ✓</button>
+       <button class="danger" onclick="setItemStatus('${it.id}','rejected')">رفض</button>`;
+ return h;
+}
+
+/* ===== suppliers (الموردين) ===== */
+function openModal(html){$("#sheet").innerHTML=html;$("#modal").classList.add("open")}
+const suppliers=()=>settings.suppliers||(settings.suppliers=[]);
+const canManageSuppliers=()=>session&&["purchasing","owner"].includes(session.role);
+function normPhone(ph){let d=String(ph||"").replace(/\D/g,"");
+ if(d.startsWith("00"))d=d.slice(2);
+ if(d.startsWith("05")&&d.length===10)d="966"+d.slice(1);
+ else if(d.startsWith("5")&&d.length===9)d="966"+d;
+ return d}
+function suppliersForDept(dept){return suppliers().filter(x=>!x.dept||x.dept==="all"||x.dept===dept)}
+function supplierSelect(it){
+ if(!["purchasing","owner"].includes(session.role)||it.status!=="manager"||it.kind==="returns")return "";
+ const list=suppliersForDept(it.dept);
+ if(!list.length)return `<div class="small">لا يوجد مورد مسجل لهذا القسم — سجّل موردًا من بطاقة الموردين بالأسفل</div>`;
+ return `<div class="row" style="margin-top:6px"><select id="sup_${it.id}" style="flex:1;padding:10px">
+  ${list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.categories?" — "+esc(x.categories):""}</option>`).join("")}</select>
+  <button onclick="approveAndSendSupplier('${it.id}')">اعتماد وإرسال للمورد واتساب 💬</button></div>`;
+}
+function orderTextForSupplier(it){
+ const d=DEPTS.find(x=>x.id===it.dept);
+ return `طلبية جديدة — ${brandName()}\n${branchName(it.branch)} / ${d?d.ar:""}\nالصنف: ${it.nameAr||it.name}\nالمخزون الحالي: ${it.stock} كيلو\nالطلب: ${it.order} كيلو\nشكرًا لكم`;
+}
+window.approveAndSendSupplier=async function(id){
+ if(!["purchasing","owner"].includes(session.role))return;
+ const it=items[id];if(!it)return;
+ const sel=document.getElementById("sup_"+id);
+ const sup=suppliers().find(x=>x.id===(sel?sel.value:""))||suppliersForDept(it.dept)[0];
+ if(!sup){alert("سجّل موردًا أولًا من بطاقة الموردين");return}
+ const full=await withArabic(it);
+ await saveItem({...full,status:"purchasing",supplierId:sup.id,supplierName:sup.name,sentToSupplierAt:Date.now()});
+ render();
+ location.href="https://wa.me/"+normPhone(sup.phone)+"?text="+encodeURIComponent(orderTextForSupplier(full));
+};
+window.resendSupplier=function(id){const it=items[id];if(!it)return;
+ const sup=suppliers().find(x=>x.id===it.supplierId);
+ if(!sup){alert("المورد غير موجود");return}
+ location.href="https://wa.me/"+normPhone(sup.phone)+"?text="+encodeURIComponent(orderTextForSupplier(it));};
+function suppliersCard(){
+ if(!canManageSuppliers())return "";
+ const rows=suppliers().map(x=>{const d=DEPTS.find(y=>y.id===x.dept);
+  return `<div class="card" style="margin:8px 0"><b>🚚 ${esc(x.name)}</b>
+   <div class="small" dir="ltr" style="text-align:right">${esc(x.phone)}</div>
+   <div class="small">${d?d.ar:"كل الأقسام"}${x.categories?" — "+esc(x.categories):""}</div>
+   <div class="row"><button class="sec" onclick="editSupplier('${esc(x.id)}')">تعديل</button>
+   <button class="danger" onclick="delSupplier('${esc(x.id)}')">حذف</button></div></div>`}).join("");
+ return `<div class="card" style="border:2px solid #1a7f37"><h3 style="margin-top:0">🚚 الموردين: ${suppliers().length}</h3>
+  ${rows||'<p class="small">لا يوجد موردين مسجلين بعد — مثال: مروان لقسم التجميل</p>'}
+  <button style="width:100%" onclick="editSupplier(null)">➕ إضافة مورد</button></div>`;
+}
+window.editSupplier=function(id){
+ if(!canManageSuppliers())return;
+ const x=id?suppliers().find(y=>y.id===id):null;
+ openModal(`<h3>${x?"تعديل مورد":"إضافة مورد"}</h3>
+  <label>اسم المورد</label><input id="sup_name" value="${x?esc(x.name):""}" placeholder="مثال: مروان">
+  <label>رقم الواتساب</label><input id="sup_phone" dir="ltr" inputmode="tel" value="${x?esc(x.phone):""}" placeholder="05xxxxxxxx">
+  <label>القسم</label><select id="sup_dept" style="width:100%;padding:10px">
+   <option value="all" ${x&&x.dept==="all"?"selected":""}>كل الأقسام</option>
+   ${DEPTS.map(d=>`<option value="${d.id}" ${x&&x.dept===d.id?"selected":""}>${d.ar}</option>`).join("")}</select>
+  <label>الأصناف / ملاحظة</label><input id="sup_cat" value="${x?esc(x.categories||""):""}" placeholder="مثال: أصناف التجميل">
+  <div class="row" style="margin-top:10px"><button onclick="saveSupplier('${x?esc(x.id):""}')">حفظ</button>
+  <button class="sec" onclick="closeModal()">إلغاء</button></div>`);
+};
+window.saveSupplier=async function(id){
+ if(!canManageSuppliers())return;
+ const name=document.getElementById("sup_name").value.trim();
+ const phone=document.getElementById("sup_phone").value.trim();
+ if(!name||normPhone(phone).length<9){alert("اكتب اسم المورد ورقم واتساب صحيح");return}
+ const rec={id:id||("sup"+Date.now()),name,phone,
+  dept:document.getElementById("sup_dept").value,
+  categories:document.getElementById("sup_cat").value.trim()};
+ const list=suppliers();const i=list.findIndex(x=>x.id===rec.id);
+ if(i>=0)list[i]=rec;else list.push(rec);
+ await saveSettings();closeModal();render();
+};
+window.delSupplier=async function(id){
+ if(!canManageSuppliers())return;
+ if(!confirm("حذف هذا المورد؟"))return;
+ settings.suppliers=suppliers().filter(x=>x.id!==id);
+ await saveSettings();render();
+};
+const pendingSpoilage=()=>Object.values(items).filter(i=>i.kind==="spoilage"&&(!i.status||i.status==="halal-rejected"))
+ .sort((a,b)=>(a.expiry||"").localeCompare(b.expiry||""));
+function spoilageApprovalCard(){
+ if(!["halal","owner"].includes(session.role))return "";
+ const list=pendingSpoilage();
+ const rows=list.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+  return `<div class="card" style="margin:8px 0"><b>⚠️ توالف بانتظار اعتماد صاحب الحلال — ${branchName(it.branch)} / ${d?d.ar:""}</b>
+   <div>${displayName(it)} — ${t("expiry")}: ${esc(it.expiry||"")} — ${t("qty")}: ${esc(it.qty||"")}</div>
+   ${approvalButtons(it)}</div>`}).join("");
+ return `<div class="card" style="border:2px solid #b3261e"><h3 style="margin-top:0">⚠️ اعتماد التوالف (صاحب الحلال): ${list.length}</h3>
+  ${list.length?rows:'<p class="small">لا توجد توالف بانتظار اعتماد صاحب الحلال</p>'}</div>`;
+}
+const pendingReturns=()=>Object.values(items).filter(i=>i.kind==="returns"&&(!i.status||i.status==="rejected")&&
+ (session.role!=="manager"||i.branch===session.branch)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+function returnsApprovalCard(){
+ if(!["manager","owner"].includes(session.role))return "";
+ const list=pendingReturns();
+ const rows=list.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+  return `<div class="card" style="margin:8px 0"><b>↩️ مرتجع بانتظار اعتماد مسؤول الفرع — ${branchName(it.branch)} / ${d?d.ar:""}</b>
+   <div>${displayName(it)} — ${t("qty")}: ${esc(it.qty||"")}</div>${displayNote(it)}
+   ${approvalButtons(it)}</div>`}).join("");
+ return `<div class="card" style="border:2px solid #6a1b9a"><h3 style="margin-top:0">↩️ اعتماد المرتجعات (مسؤول الفرع): ${list.length}</h3>
+  ${list.length?rows:'<p class="small">لا توجد مرتجعات بانتظار اعتماد مسؤول الفرع</p>'}</div>`;
+}
+const pendingApprovals=()=>Object.values(items).filter(i=>i.status==="manager"&&i.kind!=="spoilage")
+ .sort((a,b)=>(b.notifiedAt||0)-(a.notifiedAt||0));
+function notificationsCard(){
+ const list=pendingApprovals();
+ const rows=list.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+  const when=it.notifiedAt?new Date(it.notifiedAt).toLocaleString("ar-SA"):"";
+  return `<div class="card" style="margin:8px 0"><b>${it.kind==="returns"?"↩️ مرتجع معتمد من مسؤول الفرع":"🔔 إشعار اعتماد"} — ${branchName(it.branch)} / ${d?d.ar:""}</b>
+   <div>${displayName(it)} — ${it.kind==="returns"?t("qty")+": "+esc(it.qty||""):t("order")+": "+esc(it.order)}</div>${it.kind==="returns"?displayNote(it):""}
+   <div class="small">${when}</div>${approvalButtons(it)}${supplierSelect(it)}</div>`}).join("");
+ return `<div class="card" style="border:2px solid #b58900"><h3 style="margin-top:0">🔔 إشعارات الاعتماد لمسؤول المشتريات: ${list.length}</h3>
+  ${list.length?rows:'<p class="small">لا توجد طلبيات بانتظار اعتماد المشتريات</p>'}</div>`;
+}
+async function withArabic(it){
+ let out=it;
+ if(!out.nameAr&&out.name&&out.lang&&out.lang!=="ar"){
+  const ar=await translateToAr(out.name,out.lang);
+  if(ar)out={...out,nameAr:ar};
+ }
+ if(out.note&&!out.noteAr&&out.lang&&out.lang!=="ar"){
+  const ar=await translateToAr(out.note,out.lang);
+  if(ar)out={...out,noteAr:ar};
+ }
+ return out;}
+function displayNote(it){
+ if(!it.note)return "";
+ if(session&&session.role==="dept")return `<div class="orig">${esc(it.note)}</div>`;
+ if(it.noteAr)return `<div class="orig">${esc(it.noteAr)}</div>`;
+ if(!it.lang||it.lang==="ar")return `<div class="orig">${esc(it.note)}</div>`;
+ return `<div class="orig">ملاحظة لم تُترجم للعربية بعد</div>`;
+}
+window.setItemStatus=async function(id,st){const it=items[id];if(!it)return;
+ if(session.role==="dept")return;
+ if(it.kind==="spoilage"){
+   if(!["halal","owner"].includes(session.role))return;
+ }else if(session.role==="halal")return;
+ if(it.kind==="returns"&&session.role==="manager"&&it.branch!==session.branch)return;
+ const full=(st==="manager"||st==="halal")?await withArabic(it):it;
+ await saveItem({...full,status:st,notifiedAt:st==="manager"?Date.now():(it.notifiedAt||0)});render();};
+window.approveDeptAll=async function(deptId){
+ if(!["manager","owner"].includes(session.role))return;
+ for(const it of deptItems(deptId)){if(!it.status||it.status==="rejected"){
+   const full=await withArabic(it);
+   await saveItem({...full,status:"manager",notifiedAt:Date.now()})}}
+ render();};
+
+/* ===== offline local storage (IndexedDB, localStorage fallback) ===== */
+const STATE_KEY=APP+":state:v10";
+const OUTBOX_KEY=APP+":outbox:v10";
+let outbox=[]; /* [{ev,lastSent,attempts}] — signed events waiting for a relay OK */
+let lastEventAt=0;
+let localReady=false,persistTimer=null,dbPromise=null;
+function idb(){
+ if(!("indexedDB" in window))return Promise.reject(new Error("no indexedDB"));
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(APP+"-offline",1);
+  req.onupgradeneeded=()=>{req.result.createObjectStore("kv")};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+ return dbPromise;
+}
+async function localGet(key){
+ try{
+  const db=await idb();
+  return await new Promise((resolve,reject)=>{
+   const req=db.transaction("kv","readonly").objectStore("kv").get(key);
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error);
+  });
+ }catch{
+  try{const v=localStorage.getItem(key);return v?JSON.parse(v):undefined}catch{return undefined}
+ }
+}
+async function localSet(key,value){
+ try{
+  const db=await idb();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction("kv","readwrite");
+   tx.objectStore("kv").put(value,key);
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error);
+  });
+  return true;
+ }catch{
+  try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}
+ }
+}
+function normalizeOutbox(raw){
+ if(!Array.isArray(raw))return [];
+ return raw.map(x=>x&&x.ev?{ev:x.ev,lastSent:x.lastSent||0,attempts:x.attempts||0}
+   :x&&x.id&&x.tags?{ev:x,lastSent:0,attempts:0}:null).filter(Boolean);
+}
+async function persistOutbox(){await localSet(OUTBOX_KEY,outbox);renderSub()}
+async function persistLocalState(){
+ await localSet(STATE_KEY,{settings,items,tombstones,seen,lastEventAt,savedAt:Date.now()});
+}
+function schedulePersistLocal(){
+ if(!localReady)return;
+ clearTimeout(persistTimer);
+ persistTimer=setTimeout(()=>{persistLocalState().catch(()=>{})},120);
+}
+function applySettingsData(data){
+ settings=JSON.parse(JSON.stringify(DEFAULTS));
+ if(!data)return;
+ if(data.founderPin)settings.founderPin=data.founderPin;
+ if(data.halalPin)settings.halalPin=data.halalPin;
+ if(data.purchasingPin)settings.purchasingPin=data.purchasingPin;
+ settings.halalDisabled=!!data.halalDisabled;
+ settings.purchasingDisabled=!!data.purchasingDisabled;
+ settings.systemStopped=!!data.systemStopped;
+ settings.suppliers=Array.isArray(data.suppliers)?data.suppliers:[];
+ settings.subscriptions=Array.isArray(data.subscriptions)?data.subscriptions:[];
+ if(data.brand&&typeof data.brand==="object")settings.brand={...settings.brand,...data.brand};
+ if(Array.isArray(data.clients)&&data.clients.length)settings.clients=data.clients;
+ if(Array.isArray(data.branchList)&&data.branchList.length)settings.branchList=data.branchList;
+ allBranches().forEach(b=>{const src=(data.branches||{})[b.id];if(!src)return;
+  const dst=B(b.id);
+  if(src.managerPin)dst.managerPin=src.managerPin;
+  dst.pins=Object.assign({},dst.pins,src.pins||{});
+  dst.disabled=src.disabled||{};dst.managerDisabled=!!src.managerDisabled;
+  dst.active=src.active!==false;dst.deptLang=src.deptLang||{}});
+}
+async function loadLocalState(){
+ const state=await localGet(STATE_KEY);
+ if(state&&typeof state==="object"){
+  applySettingsData(state.settings);
+  items=state.items&&typeof state.items==="object"?state.items:{};
+  tombstones=state.tombstones&&typeof state.tombstones==="object"?state.tombstones:{};
+  Object.keys(tombstones).forEach(id=>delete items[id]);
+  seen=state.seen&&typeof state.seen==="object"?state.seen:{};
+  lastEventAt=+state.lastEventAt||0;
+ }
+ let savedOutbox=await localGet(OUTBOX_KEY);
+ if(!savedOutbox){
+  try{savedOutbox=JSON.parse(localStorage.getItem(APP+":outbox")||"[]")}catch{savedOutbox=[]}
+ }
+ outbox=normalizeOutbox(savedOutbox);
+ /* Re-apply anything saved on this phone but not yet acknowledged, so an
+    offline registration is still visible after closing and reopening. */
+ outbox.slice().sort((a,b)=>a.ev.created_at-b.ev.created_at)
+  .forEach(entry=>applyEvent(entry.ev,{silent:true,force:true}));
+ localReady=true;
+ await Promise.allSettled([persistLocalState(),persistOutbox()]);
+}
+
+let _renderTimer=0,_renderQueued=false;
+function scheduleRender(){
+ /* Coalesce bursts of relay events into ONE repaint. Rebuilding the whole
+    page per event (x4 relays, full history on connect) replaced the DOM
+    under the user's finger, so taps/navigation were lost and it froze. */
+ if(_renderQueued)return;_renderQueued=true;
+ _renderTimer=setTimeout(()=>{_renderQueued=false;
+   if(document.hidden)return;
+   const m=document.querySelector("#modal");
+   if(m&&m.classList.contains("open")){scheduleRender();return}
+   render()},250);
+}
+function applyEvent(ev,opts={}){
+ const d=(ev.tags.find(x=>x[0]==="d")||[])[1];if(!d||!d.startsWith(APP+":"))return false;
+ if(!opts.force&&seen[d]&&seen[d]>=ev.created_at)return false;
+ seen[d]=Math.max(seen[d]||0,ev.created_at);
+ lastEventAt=Math.max(lastEventAt,ev.created_at||0);
+ let data;try{data=JSON.parse(ev.content)}catch{return false}
+ if(d===APP+":settings")applySettingsData(data);
+ else if(d.startsWith(APP+":item-del:")){const id=d.slice(APP.length+10);
+   tombstones[id]=Math.max(tombstones[id]||0,data.deletedAt||ev.created_at*1000);
+   delete items[id]}
+ else if(d.startsWith(APP+":item:")){const id=d.slice(APP.length+6);
+   if(data.deleted){tombstones[id]=Math.max(tombstones[id]||0,data.deletedAt||ev.created_at*1000);delete items[id]}
+   else if(tombstones[id]){/* deleted for good: a stale copy must never resurrect it */}
+   else{const cur=items[id];
+     /* ignore an out-of-order older copy so approvals/edits are not rolled back */
+     if(cur&&((data.rev||0)<(cur.rev||0)||((data.rev||0)===(cur.rev||0)&&(data.updatedAt||0)<(cur.updatedAt||0)))){}
+     else items[id]=data}}
+ schedulePersistLocal();
+ if(!opts.silent)scheduleRender();
+ return true;
+}
+function flushOutbox(force=false){
+ if(!outbox.length)return 0;
+ const open=sockets.filter(ws=>ws.readyState===1);
+ if(!open.length)return 0;
+ const now=Date.now();let sent=0;
+ outbox.forEach(entry=>{
+  if(!force&&entry.lastSent&&now-entry.lastSent<15000)return;
+  const msg=JSON.stringify(["EVENT",entry.ev]);
+  let delivered=false;
+  open.forEach(ws=>{try{ws.send(msg);delivered=true}catch{}});
+  if(delivered){entry.lastSent=now;entry.attempts=(entry.attempts||0)+1;sent++}
+ });
+ if(sent)persistOutbox().catch(()=>{});
+ renderSub();
+ return sent;
+}
+function handleOk(a){
+ const id=a[1],ok=a[2],msg=String(a[3]||"");
+ if(ok||/duplicate|older|replaced|newer event|already have/i.test(msg)){
+  const before=outbox.length;
+  outbox=outbox.filter(entry=>entry.ev.id!==id);
+  if(outbox.length!==before)persistOutbox().catch(()=>{});
+ }
+ renderSub();
+}
+function subscribe(ws){
+ ws._sub=(ws._sub||0)+1;
+ const sub="sync"+ws._sub;
+ if(ws._lastSub){try{ws.send(JSON.stringify(["CLOSE",ws._lastSub]))}catch{}}
+ ws._lastSub=sub;
+ const filter={kinds:[30078],authors:[PUB]};
+ if(lastEventAt)filter.since=Math.max(0,lastEventAt-(ws._initialDone?3600:300));
+ try{ws.send(JSON.stringify(["REQ",sub,filter]))}catch{}
+}
+let _lastRefresh=0;
+function refreshSync(force){
+ const now=Date.now();
+ if(!force&&now-_lastRefresh<20000&&sockets.some(ws=>ws.readyState===1))return;
+ _lastRefresh=now;
+ let any=false;
+ sockets.slice().forEach(ws=>{
+   if(ws.readyState===1){subscribe(ws);any=true}
+   else if(ws.readyState>=2){sockets=sockets.filter(x=>x!==ws)}});
+ if(!any)connect();
+ flushOutbox(true);
+ renderSub();
+}
+const socketByUrl={};
+function connectOne(url){
+ const cur=socketByUrl[url];
+ if(cur&&(cur.readyState===0||cur.readyState===1))return;
+ let ws;try{ws=new WebSocket(url)}catch{return}
+ socketByUrl[url]=ws;
+ ws.onopen=()=>{if(!sockets.includes(ws))sockets.push(ws);connected=sockets.filter(x=>x.readyState===1).length;
+   subscribe(ws);flushOutbox(true);renderSub()};
+ ws.onmessage=m=>{try{const a=JSON.parse(m.data);
+   if(a[0]==="EVENT")applyEvent(a[2]);
+   else if(a[0]==="OK")handleOk(a);
+   else if(a[0]==="EOSE"&&a[1]===ws._lastSub)ws._initialDone=true;
+ }catch{}};
+ ws.onclose=()=>{sockets=sockets.filter(x=>x!==ws);connected=sockets.filter(x=>x.readyState===1).length;
+   if(socketByUrl[url]===ws)delete socketByUrl[url];
+   renderSub();setTimeout(()=>connectOne(url),3000)};
+ ws.onerror=()=>{try{ws.close()}catch{}};
+}
+function connect(){if(navigator.onLine===false)return;RELAYS.forEach(connectOne)}
+async function publish(dtag,data){
+ if(data&&typeof data==="object")data={...data,updatedAt:Date.now()};
+ const full=APP+":"+dtag;
+ const created=Math.max(Math.floor(Date.now()/1000),(seen[full]||0)+1);
+ const ev=await signEvent({created_at:created,kind:30078,
+   tags:[["d",full]],content:JSON.stringify(data)});
+ applyEvent(ev);
+ outbox=outbox.filter(entry=>{
+  const d=(entry.ev.tags.find(x=>x[0]==="d")||[])[1];
+  return d!==full;
+ });
+ outbox.push({ev,lastSent:0,attempts:0});
+ /* Wait only for the on-phone save, never for the network: offline work
+    must finish immediately and send itself when connection returns. */
+ await persistOutbox();
+ await persistLocalState();
+ flushOutbox(false);
+ renderSub();
+ return outbox.some(entry=>entry.ev.id===ev.id)?0:1;
+}
+const saveSettings=()=>publish("settings",settings);
+const saveItem=it=>{const cur=items[it.id];
+ return publish("item:"+it.id,{...it,rev:Math.max((cur&&cur.rev)||0,it.rev||0)+1})};
+
+/* ===== translation ===== */
+async function translateToAr(text,from){
+ const clean=text.trim();if(!clean)return "";
+ if(from==="ar"||/[\u0600-\u06FF]/.test(clean)&&from==="ar")return clean;
+ const dict=DICT[clean]||DICT[clean.toLowerCase()];
+ if(dict)return dict;
+ if(navigator.onLine===false)return "";
+ const fetchTimeout=async(url)=>{
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),4000);
+  try{return await fetch(url,{signal:ctl.signal})}finally{clearTimeout(timer)}
+ };
+ /* MyMemory */
+ try{const r=await fetchTimeout("https://api.mymemory.translated.net/get?q="+encodeURIComponent(clean)+"&langpair="+from+"|ar");
+   const j=await r.json();const tr=j&&j.responseData&&j.responseData.translatedText;
+   if(tr&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(tr))return tr}catch{}
+ /* Google gtx fallback */
+ try{const r=await fetchTimeout("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+from+"&tl=ar&dt=t&q="+encodeURIComponent(clean));
+   const j=await r.json();const tr=(j[0]||[]).map(x=>x[0]).join("");
+   if(tr)return tr}catch{}
+ return "";
+}
+
+/* ===== render ===== */
+function renderSub(){
+ const el=$("#sub");if(!el)return;
+ let who="";if(session)who=(ROLE_AR[session.role]||(DEPTS.find(d=>d.id===session.dept)||{}).ar||"")+(view.branch?" • "+branchName(view.branch):"")+" • ";
+
+ const offlineText={ar:"بدون نت — الحفظ على الجوال",ur:"انٹرنیٹ نہیں — فون پر محفوظ",bn:"ইন্টারনেট নেই — ফোনে সংরক্ষিত",en:"Offline — saved on phone",hi:"इंटरनेट नहीं — फोन पर सहेजा गया"}[lang()]||"Offline";
+ const pendingText={ar:"بانتظار الإرسال",ur:"بھیجنے کے منتظر",bn:"পাঠানোর অপেক্ষায়",en:"waiting to send",hi:"भेजने की प्रतीक्षा में"}[lang()]||"waiting to send";
+ const status=navigator.onLine===false?offlineText:(connected>0?t("conn")+" ✓":t("connecting"));
+ el.textContent=who+status+(outbox.length?" • ⏳ "+pendingText+": "+outbox.length:"")+" • v18";
+}
+let lastManifestUrl="",_brandSig="";
+function applyBrand(){
+ const brand=settings.brand||{};
+ const activeBranch=URL_BRANCH||(typeof view!=="undefined"?view.branch:null);
+ const color=activeBranch?branchColor(activeBranch):(brand.color||"#0b5e34");
+ const logo=activeBranch?(branchLogo(activeBranch)||brand.logo||""):(brand.logo||"");
+ document.documentElement.style.setProperty("--brand",color);
+ const hdr=document.querySelector("header");if(hdr)hdr.style.background=color;
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=color;
+ const icon=$("#appIcon");
+ if(icon&&logo)icon.src=logo;
+ else if(icon)icon.src=URL_BRANCH&&["manar","raghama","sanabil"].includes(URL_BRANCH)?("icon-"+URL_BRANCH+"-192.png"):"icon-main-192.png";
+ const _sig=[activeBranch||"",color,logo?logo.length+logo.slice(0,64):"",brandName()].join("|");
+ if(_sig===_brandSig)return;_brandSig=_sig;
+ if(logo||activeBranch){
+  if(logo)document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.href=logo);
+  /* dynamic manifest so a NEW install uses this branch's logo/name/color */
+  try{
+   const name=URL_BRANCH?("نظام نواقص "+branchName(URL_BRANCH)):("نظام المؤسس — "+brandName());
+   const staticIcon=URL_BRANCH&&["manar","raghama","sanabil"].includes(URL_BRANCH)
+     ?new URL("icon-"+URL_BRANCH+"-512.png",location.href).href
+     :new URL("icon-main-512.png",location.href).href;
+   const iconSrc=logo||staticIcon;
+   const man={name,short_name:URL_BRANCH?branchName(URL_BRANCH):"المؤسس",
+    id:URL_BRANCH?("./?branch="+URL_BRANCH):"./",start_url:URL_BRANCH?("./?branch="+URL_BRANCH):"./",scope:"./",
+    display:"standalone",lang:"ar",dir:"rtl",background_color:color,theme_color:color,
+    icons:[{src:iconSrc,sizes:"192x192",type:"image/png",purpose:"any"},
+           {src:iconSrc,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+   const url=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));
+   const link=$("#appManifest");if(link){link.href=url;if(lastManifestUrl)URL.revokeObjectURL(lastManifestUrl);lastManifestUrl=url}
+  }catch(e){}
+ }
+}
+function render(){
+ ensureTranslations();
+ const ttl=$("#ttl");if(ttl)ttl.textContent=view.branch?("نظام نواقص "+branchName(view.branch)):("نظام نواقص "+brandName()+" — المؤسس");applyBrand();
+ document.title=ttl?ttl.textContent:document.title;
+ renderSub();
+ const app=$("#app");if(!app)return;
+ const rtl=["ar","ur"].includes(lang());
+ document.documentElement.lang=lang();document.documentElement.dir=rtl?"rtl":"ltr";
+ if(!session)return renderLogin(app);
+ if(settings.systemStopped&&session.role!=="owner"){
+   app.innerHTML=`<div class="card"><p class="err">${t("stopped")}</p>
+   <button onclick="logout()">${t("logout")}</button></div>`;return}
+ if(["manager","dept"].includes(session.role)&&session.branch&&!branchSubActive(session.branch)){
+   app.innerHTML=`<div class="card" style="text-align:center"><h3>⛔ انتهى اشتراك ${esc(clientName(branchClientId(session.branch)))}</h3>
+   <p>توقف حساب هذا العميل وفروعه حتى يتم تجديد الاشتراك من صاحب النظام.</p>
+   <button onclick="logout()">${t("logout")}</button></div>`;return}
+ if(view.screen==="spoilage")return renderSpoilage(app);
+ if(view.screen==="returns")return renderReturns(app);
+ if(view.screen==="dept"&&view.dept)return renderDept(app,view.dept);
+ if(view.screen==="daily")return renderDaily(app);
+ if(view.screen==="branches")return renderBranches(app);
+ return renderHome(app);
+}
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;render()});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;render()});
+const installName=()=>URL_BRANCH?("فرع "+branchName(URL_BRANCH).replace("فرع ","")):"نظام المؤسس";
+function installCard(){
+ const standalone=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;
+ if(standalone)return "";
+ return `<div class="card" style="border:2px solid #0b5e34">
+  <h3 style="margin-top:0">📲 تثبيت ${installName()} كأيقونة مستقلة</h3>
+  <p class="small">من نفس الرابط الرئيسي، ويبقى منفصلًا عن أيقونة ${URL_BRANCH?"نظام المؤسس":"فرع المنار"} على نفس الجوال.</p>
+  <button style="width:100%" onclick="installApp()">تثبيت ${installName()} على الجوال</button>
+  <p class="small" id="installMsg">إذا ما ظهرت نافذة التثبيت: من قائمة كروم ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+ </div>`;
+}
+window.installApp=async function(){
+ const msg=$("#installMsg");
+ try{
+  if(deferredInstallPrompt){
+   deferredInstallPrompt.prompt();
+   const choice=await deferredInstallPrompt.userChoice;
+   if(choice&&choice.outcome==="accepted")deferredInstallPrompt=null;
+   return;
+  }
+  if(navigator.install){await navigator.install();return}
+ }catch(e){/* fall through to manual instructions */}
+ if(msg)msg.textContent="من قائمة كروم ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، وستظهر أيقونة "+installName()+" مستقلة.";
+};
+
+/* ===== fingerprint lock (WebAuthn platform passkey) =====
+   After a successful PIN login on this phone, the user can enrol the
+   phone's fingerprint/face. Later openings: tap "الدخول بالبصمة" and
+   the system prompt unlocks the same role. The PIN always remains as
+   fallback. Enrolment is per phone + per app identity (main link vs
+   each branch link), stored only on this device. If the PIN is later
+   changed, or the account/department is disabled or the system is
+   stopped, fingerprint entry is refused and the PIN is required again
+   (then the fingerprint can be re-enrolled). */
+const BIO_KEY=APP+":bio:"+(URL_BRANCH||"main");
+let bioAvailable=null; /* null=unknown, true/false */
+let lastPin=null;      /* memory only, for enrolment right after PIN login */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=str=>{str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";
+ return Uint8Array.from(atob(str),c=>c.charCodeAt(0))};
+const bioSessionKey=s=>s.role+":"+(s.branch||"")+":"+(s.dept||"");
+function bioRecords(){
+ try{const v=JSON.parse(localStorage.getItem(BIO_KEY)||"null");
+  if(!v)return[];
+  if(Array.isArray(v))return v;
+  if(v.credId)return[v]; /* migrate single-record format */
+  return[]}catch{return[]}
+}
+function bioRecordFor(s){return bioRecords().find(r=>bioSessionKey(r.session)===bioSessionKey(s))||null}
+async function checkBioAvailable(){
+ if(bioAvailable!==null)return bioAvailable;
+ try{
+  bioAvailable=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&
+   PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&
+   await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+ }catch{bioAvailable=false}
+ return bioAvailable;
+}
+function pinForSession(s){
+ if(!s)return null;
+ if(s.role==="owner")return settings.founderPin;
+ if(s.role==="halal")return settings.halalPin;
+ if(s.role==="purchasing")return settings.purchasingPin;
+ if(s.role==="manager")return B(s.branch)?B(s.branch).managerPin:null;
+ if(s.role==="dept")return B(s.branch)?B(s.branch).pins[s.dept]:null;
+ return null;
+}
+async function pinHash(pin,s){
+ const data=new TextEncoder().encode(APP+":"+(URL_BRANCH||"main")+":"+s.role+":"+(s.branch||"")+":"+(s.dept||"")+":"+pin);
+ return hex(await crypto.subtle.digest("SHA-256",data));
+}
+function sessionLabel(s){
+ if(s.role==="dept"){const d=DEPTS.find(x=>x.id===s.dept);return branchName(s.branch)+" — "+(d?d.ar:"")}
+ if(s.role==="manager")return "مسؤول "+branchName(s.branch);
+ return ROLE_AR[s.role]||s.role;
+}
+function validateSession(s){
+ if(settings.systemStopped&&s.role!=="owner")return t("stopped");
+ if(s.role==="halal"&&settings.halalDisabled)return "حساب صاحب الحلال موقوف من صاحب النظام";
+ if(s.role==="purchasing"&&settings.purchasingDisabled)return "حساب مسؤول المشتريات موقوف من صاحب النظام";
+ if(s.role==="manager"&&B(s.branch)&&B(s.branch).managerDisabled)return t("managerOff");
+ if(s.role==="dept"&&B(s.branch)&&B(s.branch).disabled[s.dept])return t("deptStopped");
+ if((s.role==="manager"||s.role==="dept")&&B(s.branch)&&!B(s.branch).active)
+   return "رابط هذا الفرع غير مفعّل حاليًا من المؤسس";
+ if((s.role==="manager"||s.role==="dept")&&s.branch&&!branchSubActive(s.branch))
+   return "انتهى اشتراك "+clientName(branchClientId(s.branch))+" — الحساب متوقف حتى تجديد الاشتراك من صاحب النظام";
+ return null;
+}
+function finishLogin(s){
+ session=s;
+ view=s.role==="dept"?{screen:"dept",branch:s.branch,dept:s.dept,search:""}
+   :s.role==="purchasing"?{screen:"daily",branch:null,dept:null,search:""}
+   :canSeeAllRole(s.role)?{screen:"branches",branch:null,dept:null,search:""}
+   :{screen:"home",branch:s.branch,dept:null,search:""};
+ render();
+}
+window.enrollBio=async function(){
+ const msg=$("#bioMsg");
+ try{
+  if(!session||!lastPin)throw new Error("no-session");
+  if(!await checkBioAvailable())throw new Error("unsupported");
+  const label=sessionLabel(session);
+  const userId=await sha(new TextEncoder().encode(BIO_KEY+":"+session.role+":"+(session.branch||"")+":"+(session.dept||"")));
+  const cred=await navigator.credentials.create({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rp:{name:"نظام نواقص دكان العطار"},
+   user:{id:userId,name:label,displayName:label},
+   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",
+     residentKey:"preferred",requireResidentKey:false},
+   timeout:60000,attestation:"none"}});
+  if(!cred)throw new Error("cancelled");
+  const rec={credId:b64u(cred.rawId),
+    session:{role:session.role,branch:session.branch||null,dept:session.dept||null},
+    pinHash:await pinHash(lastPin,session),label,createdAt:Date.now()};
+  const others=bioRecords().filter(r=>bioSessionKey(r.session)!==bioSessionKey(rec.session));
+  localStorage.setItem(BIO_KEY,JSON.stringify([...others,rec]));
+  if(msg)msg.innerHTML='<span class="ok">تم تفعيل البصمة ✓ المرة الجاية ادخل ببصمتك على طول، والرمز يبقى احتياطًا.</span>';
+  setTimeout(()=>{closeModal()},1400);
+ }catch(e){
+  if(msg)msg.innerHTML='<span class="err">ما تم تفعيل البصمة. تأكد أن بصمة الجوال مفعّلة في إعدادات الجوال، وحاول مرة ثانية. الدخول بالرمز شغال كما هو.</span>';
+ }
+};
+window.removeBio=function(key){
+ try{
+  const left=bioRecords().filter(r=>bioSessionKey(r.session)!==key);
+  if(left.length)localStorage.setItem(BIO_KEY,JSON.stringify(left));
+  else localStorage.removeItem(BIO_KEY);
+ }catch{}
+ closeModal();render();
+};
+function maybeOfferBio(){
+ /* Offer enrolment right after a PIN login, until enrolled for this role. */
+ checkBioAvailable().then(async ok=>{
+  if(!ok||!session||!lastPin)return;
+  const rec=bioRecordFor(session);
+  if(rec&&rec.pinHash===await pinHash(lastPin,session))return;
+  const sheet=$("#sheet"),modal=$("#modal");if(!sheet||!modal)return;
+  sheet.innerHTML=`<h3 style="margin-top:0">👆 تفعيل الدخول بالبصمة</h3>
+   <p>فعّل بصمة جوالك لهذا الحساب (${esc(sessionLabel(session))})، وبعدها تدخل ببصمتك على طول بدون كتابة الرمز كل مرة. الرمز يبقى احتياطًا إذا ما اشتغلت البصمة.</p>
+   <p class="small" id="bioMsg"></p>
+   <button style="width:100%" onclick="enrollBio()">تفعيل البصمة على هذا الجوال</button>
+   <div style="height:8px"></div>
+   <button class="sec" style="width:100%" onclick="closeModal()">لاحقًا</button>`;
+  modal.classList.add("open");
+ });
+}
+window.loginBio=async function(key){
+ const err=$("#err");const rec=bioRecords().find(r=>bioSessionKey(r.session)===key)||bioRecords()[0];
+ if(!rec){if(err)err.textContent="البصمة غير مفعّلة على هذا الجوال بعد — ادخل بالرمز أول مرة وفعّلها.";return}
+ try{
+  const assertion=await navigator.credentials.get({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   allowCredentials:[{type:"public-key",id:unb64u(rec.credId),transports:["internal"]}],
+   userVerification:"required",timeout:60000}});
+  if(!assertion)throw new Error("cancelled");
+  const s=rec.session;
+  const currentPin=pinForSession(s);
+  if(!currentPin||await pinHash(currentPin,s)!==rec.pinHash){
+   if(err)err.textContent="تغيّر رمز هذا الحساب، ادخل بالرمز الجديد أول مرة ثم فعّل البصمة من جديد.";
+   return;
+  }
+  const problem=validateSession(s);
+  if(problem){if(err)err.textContent=problem;return}
+  lastPin=currentPin;
+  finishLogin(s);
+ }catch(e){
+  if(err)err.textContent="ما تم الدخول بالبصمة. حاول مرة ثانية أو ادخل بالرمز.";
+ }
+};
+function bioLoginCard(){
+ const recs=bioRecords();if(!recs.length)return "";
+ const buttons=recs.map(rec=>`<button style="width:100%;font-size:19px;padding:16px;margin-bottom:8px" onclick="loginBio('${bioSessionKey(rec.session)}')">👆 الدخول بالبصمة — ${esc(rec.label||"")}</button>
+  <p class="small" style="text-align:center;margin-top:0"><a href="#" onclick="removeBio('${bioSessionKey(rec.session)}');return false">إلغاء بصمة ${esc(rec.label||"")} على هذا الجوال</a></p>`).join("");
+ return `<div class="card" style="border:2px solid #0b5e34">${buttons}
+  <p class="small" style="text-align:center">أو ادخل بالرمز تحت إذا ما اشتغلت البصمة.</p>
+ </div>`;
+}
+
+function renderLogin(app){
+ if(URL_BRANCH&&B(URL_BRANCH)&&!B(URL_BRANCH).active&&(!session)){
+   app.innerHTML=`<div class="card"><p class="err">رابط هذا الفرع غير مفعّل حاليًا من المؤسس</p>
+   <label>${t("pin")}</label>
+   <input id="pin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+   <p class="err" id="err"></p>
+   <button style="width:100%" onclick="login()">${t("enter")}</button></div>${installCard()}`;
+   const pin=$("#pin");pin.focus();pin.onkeydown=e=>{if(e.key==="Enter")login()};return}
+ const heroLogo=URL_BRANCH?(branchLogo(URL_BRANCH)||(settings.brand&&settings.brand.logo)||""):((settings.brand&&settings.brand.logo)||"");
+ const heroImg=heroLogo||(URL_BRANCH&&["manar","raghama","sanabil"].includes(URL_BRANCH)?("icon-"+URL_BRANCH+"-512.png"):"icon-main-512.png");
+ app.innerHTML=`<div class="card loginHero"><img src="${heroImg}" alt="">
+  <h2>${URL_BRANCH?("نظام نواقص "+branchName(URL_BRANCH)):("نظام المؤسس — "+esc(brandName()))}</h2>
+  <div class="small">${URL_BRANCH?esc(clientName(branchClientId(URL_BRANCH))):"إدارة الفروع والأقسام والمشتريات من مكان واحد"}</div></div>`
+  +bioLoginCard()+`<div class="card">
+  ${URL_BRANCH?`<h3 style="margin-top:0">نظام نواقص ${branchName(URL_BRANCH)}</h3>`:`<h3 style="margin-top:0">نظام المؤسس — الفروع الثلاثة</h3>`}
+  <label>${t("pin")}</label>
+  <input id="pin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+  <p class="err" id="err"></p>
+  <button style="width:100%" onclick="login()">${t("enter")}</button></div>${installCard()}`;
+ const pin=$("#pin");pin.focus();
+ pin.onkeydown=e=>{if(e.key==="Enter")login()};
+}
+window.login=function(){
+ const pin=$("#pin").value.trim();const err=$("#err");
+ let s=null;
+ if(pin===settings.founderPin){
+   if(URL_BRANCH){err.textContent="صاحب النظام يدخل من الرابط الرئيسي فقط";return}
+   s={role:"owner",branch:null}}
+ else if(!URL_BRANCH&&pin===settings.halalPin)s={role:"halal",branch:null};
+ else if(!URL_BRANCH&&pin===settings.purchasingPin)s={role:"purchasing",branch:null};
+ else if(URL_BRANCH&&B(URL_BRANCH)){
+   const b=B(URL_BRANCH);
+   if(!b.active){err.textContent="رابط هذا الفرع غير مفعّل حاليًا من المؤسس";return}
+   if(pin===b.managerPin)s={role:"manager",branch:URL_BRANCH};
+   else{const d=DEPTS.find(d=>b.pins[d.id]===pin);if(d)s={role:"dept",branch:URL_BRANCH,dept:d.id}}
+ }
+ if(!s){err.textContent=t("wrong");return}
+ const problem=validateSession(s);
+ if(problem){err.textContent=problem;return}
+ lastPin=pin;
+ finishLogin(s);
+ maybeOfferBio();
+};
+window.logout=function(){session=null;lastPin=null;view={screen:"login",branch:URL_BRANCH,dept:null,search:""};render()};
+function deptItems(id,branch){return Object.values(items).filter(i=>i.branch===(branch||view.branch)&&i.dept===id&&i.kind!=="spoilage"&&i.kind!=="returns").sort((a,b)=>(a.name||"").localeCompare(b.name||""))}
+function spoilageItems(){let all=Object.values(items).filter(i=>i.kind==="spoilage");
+ if(view.branch)all=all.filter(i=>i.branch===view.branch);
+ return (session.role==="dept"?all.filter(i=>i.branch===session.branch&&i.dept===session.dept):all).sort((a,b)=>(a.expiry||"").localeCompare(b.expiry||""))}
+function returnsItems(){let all=Object.values(items).filter(i=>i.kind==="returns");
+ if(session.role==="dept")all=all.filter(i=>i.branch===session.branch&&i.dept===session.dept);
+ else if(session.role==="manager")all=all.filter(i=>i.branch===session.branch);
+ else if(session.role==="purchasing")all=all.filter(i=>["manager","purchasing","rejected"].includes(i.status||""));
+ else if(view.branch)all=all.filter(i=>i.branch===view.branch);
+ return all.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
+function branchLink(id){return location.origin+location.pathname+"?branch="+id}
+function renderBranches(app){
+ const cards=allBranches().map(b=>{
+  const list=Object.values(items).filter(i=>i.branch===b.id&&i.kind!=="spoilage"&&i.kind!=="returns");
+  const spoil=Object.values(items).filter(i=>i.branch===b.id&&i.kind==="spoilage").length;
+  return `<div class="card branchCard" style="--bc:${branchColor(b.id)}">
+   <div class="branchHead">${branchLogo(b.id)?`<img src="${branchLogo(b.id)}">`:`<span class="colorDot" style="background:${branchColor(b.id)};width:22px;height:22px"></span>`}
+   <h3 style="margin:0">نظام نواقص ${b.ar} ${B(b.id).active?"":"⛔ غير مفعّل"}</h3></div>
+   <p class="small" style="margin:6px 0 0">${esc(clientName(b.clientId))} ${subBadge(b.clientId)}</p>
+   <p class="small">${list.length} ${t("items")} • ${t("totalOrder")}: ${list.reduce((s,i)=>s+(+i.order||0),0)} • ⚠️ ${t("spoilage")}: ${spoil}</p>
+   <button style="width:100%" onclick="openBranch('${b.id}')">فتح ${b.ar}</button>
+   <div style="height:8px"></div>
+   ${session.role==="owner"?`<div class="row"><button class="sec" onclick="copyBranchLink('${b.id}')">نسخ رابط الفرع</button>
+   <button onclick="whatsBranchLink('${b.id}')">إرسال الرابط واتساب</button></div>
+   <p class="small" dir="ltr" style="word-break:break-all">${branchLink(b.id)}</p>`:""}</div>`}).join("");
+ const links=allBranches().map(b=>`<div class="card" style="border:2px solid ${branchColor(b.id)}">
+   <h3 style="margin:0 0 8px">🔗 رابط نظام نواقص ${b.ar}</h3>
+   <input readonly dir="ltr" value="${branchLink(b.id)}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:10px;font-size:14px;margin-bottom:8px">
+   <div class="row"><button class="sec" onclick="copyBranchLink('${b.id}')">📋 نسخ رابط ${b.ar}</button>
+   <button onclick="whatsBranchLink('${b.id}')">💬 إرسال واتساب</button></div></div>`).join("");
+ const allItems=Object.values(items).filter(i=>i.kind!=="spoilage"&&i.kind!=="returns");
+ app.innerHTML=`
+  <div class="row" style="margin-bottom:12px"><button class="sec" onclick="logout()">${t("logout")}</button></div>
+  ${session.role==="owner"?`<div class="hero"><h2>${settings.brand&&settings.brand.logo?`<img src="${settings.brand.logo}" style="width:54px;height:54px;border-radius:12px;vertical-align:middle"> `:""}${esc(brandName())}</h2>
+   <div class="small">لوحة صاحب النظام — إدارة العملاء والفروع والشعار والرموز من مكان واحد</div></div>
+  <div class="stat"><div class="card"><b>${(settings.clients||[]).length}</b>عميل</div>
+  <div class="card"><b>${allBranches().length}</b>فرع</div>
+  <div class="card"><b>${allItems.length}</b>صنف مسجل</div>
+  <div class="card"><b>${pendingApprovals().length}</b>بانتظار الاعتماد</div></div><div style="height:12px"></div>`:""}
+  ${session.role==="owner"?`<div class="navChips">
+   <a href="#linksTop">🔗 روابط الفروع</a><a href="#branchesList">🏪 الفروع</a>
+   <a href="#subsDb">💳 الاشتراكات</a><a href="#ownerDb">🛠️ لوحة التحكم</a></div>`:``}
+  ${session.role==="owner"?installCard()+`<div class="card" style="border:2px solid #b58900">
+   <h3 style="margin-top:0">📲 تثبيت فرع المنار منفصلًا على نفس الجوال</h3>
+   <p class="small">يفتح فرع المنار من نفس الرابط الرئيسي، وثبّته من هناك كأيقونة مستقلة لتسجيل واعتماد طلبات المنار.</p>
+   <a href="${branchLink("manar")}" target="_blank" rel="noopener"><button style="width:100%">فتح فرع المنار للتثبيت</button></a></div>
+  <h3 class="sectionTitle" id="linksTop">🔗 روابط الفروع</h3>
+  <p class="small">حدّد أي رابط من هنا وانسخه أو أرسله واتساب لمسؤول الفرع، من داخل صفحتك الرئيسية.</p>
+  ${links}`:""}
+  <h3 class="sectionTitle" id="branchesList">🏪 الفروع (${allBranches().length})</h3>${cards}
+  <div style="height:10px"></div>
+  ${spoilageApprovalCard()}<div style="height:10px"></div>
+  ${returnsApprovalCard()}<div style="height:10px"></div>
+  ${notificationsCard()}<div style="height:10px"></div>
+  ${suppliersCard()}<div style="height:10px"></div>
+  <button style="width:100%" onclick="view={screen:'daily',branch:null,dept:null,search:''};render()">🛒 مسؤول المشتريات — التسجيل اليومي لكل الفروع (${pendingApprovals().length} بانتظار الاعتماد)</button>
+  <div style="height:10px"></div>
+  <button class="warn" style="width:100%" onclick="view={screen:'spoilage',branch:null,dept:null,search:''};render()">⚠️ ${t("spoilage")} — كل الفروع: ${spoilageItems().length}</button>
+  <div style="height:10px"></div>
+  <button style="width:100%;background:#6a1b9a" onclick="view={screen:'returns',branch:null,dept:null,search:''};render()">↩️ ${t("returns")} — كل الفروع: ${returnsItems().length}</button>
+  ${session.role==="owner"?ownerPanel():""}`;
+}
+function renderDaily(app){
+ if(session.role==="purchasing"){
+  const decided=Object.values(items).filter(i=>["purchasing","rejected"].includes(i.status)&&i.kind!=="spoilage")
+   .sort((a,b)=>(b.notifiedAt||0)-(a.notifiedAt||0));
+  const rows=decided.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+   return `<div class="card" style="margin:8px 0"><b>${it.kind==="returns"?"↩️ مرتجع — ":""}${branchName(it.branch)} / ${d?d.ar:""}</b>
+    <div>${displayName(it)} — ${it.kind==="returns"?t("qty")+": "+esc(it.qty||""):t("order")+": "+esc(it.order)}</div>${it.kind==="returns"?displayNote(it):""}${statusBadge(it)}
+    ${it.supplierName?`<div class="small">🚚 أُرسلت إلى المورد: ${esc(it.supplierName)}</div>
+    <button class="sec" onclick="resendSupplier('${it.id}')">إعادة إرسال للمورد واتساب 💬</button>`:""}</div>`}).join("");
+  app.innerHTML=`
+   <div class="row" style="margin-bottom:12px"><button class="sec" onclick="logout()">${t("logout")}</button></div>
+   <h3>🛒 مسؤول المشتريات — رسائل الاعتماد</h3>
+   ${notificationsCard()}
+   <div style="height:10px"></div>
+   <button style="width:100%;background:#6a1b9a" onclick="view={screen:'returns',branch:null,dept:null,search:''};render()">↩️ ${t("returns")} المعتمدة: ${returnsItems().length}</button>
+   <div style="height:10px"></div>${suppliersCard()}
+   <h3>اعتمادات سابقة: ${decided.length}</h3>
+   ${decided.length?rows:'<p class="small">لا توجد اعتمادات سابقة</p>'}`;
+  return;
+ }
+ const sections=allBranches().map(b=>{
+  const list=Object.values(items).filter(i=>i.branch===b.id&&i.kind!=="spoilage"&&i.kind!=="returns");
+  const spoil=Object.values(items).filter(i=>i.branch===b.id&&i.kind==="spoilage").length;
+  const rows=list.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+   return `<tr><td>${d?d.ar:""}</td><td>${displayName(it)}${statusBadge(it)}${approvalButtons(it)}</td><td>${esc(it.stock)}</td><td>${esc(it.order)}</td></tr>`}).join("");
+  return `<div class="card"><h3 style="margin-top:0">${b.ar} — ${list.length} ${t("items")} • ⚠️ ${t("spoilage")}: ${spoil}</h3>
+   ${list.length?`<table><tr><th>${t("deptCol")}</th><th>${t("name")}</th><th>${t("stock")}</th><th>${t("order")}</th></tr>${rows}</table>`:`<p class="small">${t("empty")}</p>`}
+   <div style="height:8px"></div><button class="sec" style="width:100%" onclick="openBranch('${b.id}')">فتح ${b.ar}</button></div>`}).join("");
+ app.innerHTML=`
+  <div class="row" style="margin-bottom:12px">
+   ${session.role!=="purchasing"?`<button class="sec" onclick="view={screen:'branches',branch:null,dept:null,search:''};render()">← الفروع</button>`:""}
+   <button class="sec" onclick="logout()">${t("logout")}</button></div>
+  <h3>🛒 مسؤول المشتريات — التسجيل اليومي للفروع الثلاثة</h3>
+  ${notificationsCard()}
+  ${sections}
+  <button class="warn" style="width:100%" onclick="view={screen:'spoilage',branch:null,dept:null,search:''};render()">⚠️ ${t("spoilage")} — كل الفروع: ${spoilageItems().length}</button>
+  <div style="height:10px"></div>
+  <button style="width:100%;background:#6a1b9a" onclick="view={screen:'returns',branch:null,dept:null,search:''};render()">↩️ ${t("returns")} — كل الفروع: ${returnsItems().length}</button>`;
+}
+window.openBranch=function(id){if(session.role==="purchasing")return;
+ if(session.role!=="owner"&&!branchSubActive(id)){alert("انتهى اشتراك "+clientName(branchClientId(id))+" — الحساب متوقف حتى تجديد الاشتراك من صاحب النظام");return}view={screen:"home",branch:id,dept:null,search:""};render()};
+window.copyBranchLink=async function(id){
+ try{await navigator.clipboard.writeText(branchLink(id))}catch{
+  const ta=document.createElement("textarea");ta.value=branchLink(id);document.body.appendChild(ta);
+  ta.select();document.execCommand("copy");ta.remove()}
+ alert("اننسخ رابط "+branchName(id)+" ✓")};
+window.whatsBranchLink=function(id){
+ location.href="https://wa.me/?text="+encodeURIComponent("رابط نظام نواقص "+branchName(id)+"\n"+branchLink(id))};
+function renderHome(app){
+ const b=B(view.branch);
+ const cards=DEPTS.filter(d=>["owner","halal"].includes(session.role)||!b.disabled[d.id]).map(d=>{
+  const list=deptItems(d.id);
+  return `<button class="dept" onclick="openDept('${d.id}')"><b>${d.ar}${b.disabled[d.id]?" ⛔":""}</b>
+   <span>${list.length} ${t("items")} • ${t("totalOrder")}: ${list.reduce((s,i)=>s+(+i.order||0),0)}</span></button>`}).join("");
+ app.innerHTML=`
+  <div class="row" style="margin-bottom:12px">
+   ${canSeeAll()&&!URL_BRANCH?`<button class="sec" onclick="view={screen:'branches',branch:null,dept:null,search:''};render()">← الفروع</button>`:""}
+   <button class="sec" onclick="logout()">${t("logout")}</button></div>
+  <h3>${branchName(view.branch)} — ${t("depts")}</h3><div class="grid">${cards}</div><div style="height:12px"></div>
+  ${returnsApprovalCard()}<div style="height:10px"></div>
+  <button class="warn" style="width:100%" onclick="openSpoilage()">⚠️ ${t("spoilage")} — ${spoilageItems().length}</button>
+  <div style="height:10px"></div><button style="width:100%;background:#6a1b9a" onclick="openReturns()">↩️ ${t("returns")} — ${returnsItems().length}</button>
+  `;
+}
+window.openDept=function(id){if(session.role==="purchasing")return;view={screen:"dept",branch:view.branch,dept:id,search:""};render()};
+window.backHome=function(){view={screen:"home",branch:view.branch,dept:null,search:""};render()};
+const _translating=new Set();
+let _lastEnsureTr=0;
+function ensureTranslations(){
+ if(!session||navigator.onLine===false)return;
+ const _now=Date.now();if(_now-_lastEnsureTr<10000)return;_lastEnsureTr=_now;
+ Object.values(items).forEach(it=>{
+  if(!it.lang||it.lang==="ar")return;
+  if(it.nameAr&&(!it.note||it.noteAr))return;
+  const key=it.id+":"+it.name+":"+(it.note||"");if(_translating.has(key))return;_translating.add(key);
+  withArabic(it).then(full=>{
+    if(items[it.id]&&((full.nameAr&&!items[it.id].nameAr)||(full.noteAr&&!items[it.id].noteAr)))
+      saveItem({...items[it.id],nameAr:full.nameAr||items[it.id].nameAr,noteAr:full.noteAr||items[it.id].noteAr});
+    else _translating.delete(key);
+  }).catch(()=>{_translating.delete(key)});
+ });
+}
+function displayName(it){
+ if(session&&session.role==="dept")return esc(it.name);
+ if(it.nameAr)return esc(it.nameAr)+(it.name&&it.name!==it.nameAr?`<div class="orig">${esc(it.name)}</div>`:"");
+ return `<span class="err">${t("untranslated")}</span><div class="orig">${esc(it.name)}</div>`;
+}
+function renderDept(app,deptId){
+ const dept=DEPTS.find(d=>d.id===deptId);
+ let list=deptItems(deptId);
+ const q=view.search.trim().toLowerCase();
+ if(q)list=list.filter(i=>(i.name+" "+(i.nameAr||"")).toLowerCase().includes(q));
+ const rows=list.map(it=>`<tr>
+   <td>${it.photo?`<img src="${it.photo}">`:"—"}</td>
+   <td>${displayName(it)}${statusBadge(it)}${approvalButtons(it)}</td><td>${esc(it.stock)}</td><td>${esc(it.order)}</td>
+   <td>${canEdit()?`<button class="sec" onclick="editItem('${it.id}')">${t("edit")}</button>
+       <button class="danger" onclick="delItem('${it.id}')">${t("del")}</button>`:""}</td></tr>`).join("");
+ const langBar=session.role==="dept"?`<div class="small">${t("lang")}</div><div class="langbar">${
+   Object.keys(LANGS).map(l=>`<button class="${lang()===l?"on":""}" onclick="setDeptLang('${l}')">${LANGS[l]}</button>`).join("")}</div>`:"";
+ app.innerHTML=`
+  <div class="row" style="margin-bottom:12px">
+   ${session.role!=="dept"?`<button class="sec" onclick="backHome()">← ${t("depts")}</button>`:""}
+   <button class="sec" onclick="logout()">${t("logout")}</button></div>
+  <h3>${dept.ar}</h3>${langBar}
+  <input placeholder="${t("search")}" value="${esc(view.search)}" oninput="view.search=this.value;renderDeptKeep(this)">
+  <div class="totals" style="margin-bottom:12px">
+    <div class="card"><b>${list.length}</b>${t("totalItems")}</div>
+    <div class="card"><b>${list.reduce((s,i)=>s+(+i.stock||0),0)}</b>${t("totalStock")}</div>
+    <div class="card"><b>${list.reduce((s,i)=>s+(+i.order||0),0)}</b>${t("totalOrder")}</div></div>
+  ${list.length?`<table><tr><th>${t("photo")}</th><th>${t("name")}</th><th>${t("stock")}</th><th>${t("order")}</th><th></th></tr>${rows}</table>`
+    :`<div class="card">${t("empty")}</div>`}
+  <div style="height:12px"></div>
+  ${canEdit()?`<button style="width:100%" onclick="editItem(null)">➕ ${t("add")}</button>`:""}
+  ${["manager","owner"].includes(session.role)?`<div style="height:10px"></div><button style="width:100%" onclick="approveDeptAll('${deptId}')">اعتماد — إرسال طلبية القسم لمسؤول المشتريات</button>`:session.role==="halal"?`<div style="height:10px"></div><button disabled style="width:100%">اعتماد — إرسال طلبية القسم لمسؤول المشتريات (عرض فقط)</button>`:""}<div style="height:10px"></div><button class="warn" style="width:100%" onclick="openSpoilage()">⚠️ ${t("spoilage")}</button><div style="height:10px"></div><button style="width:100%;background:#6a1b9a" onclick="openReturns()">↩️ ${t("returns")}</button>
+  ${session.role!=="halal"?`<div class="row" style="margin-top:10px">
+    <button class="sec" onclick="copyTable('${deptId}')">${t("copy")}</button>
+    <button onclick="whatsTable('${deptId}')">${t("whats")}</button></div>`:""}
+  <p class="ok" id="msg"></p>`;
+}
+let _searchTimer=0;window.renderDeptKeep=function(inp){clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{const pos=inp.selectionStart;render();
+ const n=document.querySelector("input[placeholder]");if(n){n.focus();n.setSelectionRange(pos,pos)}},150)};
+window.setDeptLang=async function(l){B(session.branch).deptLang[session.dept]=l;render();await saveSettings()};
+function tableText(deptId){
+ const dept=DEPTS.find(d=>d.id===deptId);const list=deptItems(deptId);
+ const ar=session.role!=="dept";
+ let s=branchName(view.branch)+" — "+dept.ar+"\n";
+ list.forEach((it,i)=>{s+=`${i+1}. ${ar?(it.nameAr||"لم تُترجم للعربية بعد"):it.name} — ${t("stock")}: ${it.stock} — ${t("order")}: ${it.order}\n`});
+ s+=`${t("totalItems")}: ${list.length}، ${t("totalStock")}: ${list.reduce((x,i)=>x+(+i.stock||0),0)}، ${t("totalOrder")}: ${list.reduce((x,i)=>x+(+i.order||0),0)}`;
+ return s;
+}
+window.copyTable=async function(id){
+ const txt=tableText(id);
+ try{await navigator.clipboard.writeText(txt)}catch{
+   const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
+   ta.select();document.execCommand("copy");ta.remove()}
+ const m=$("#msg");if(m)m.textContent=t("copied");
+};
+window.whatsTable=function(id){
+ location.href="https://wa.me/?text="+encodeURIComponent(tableText(id));
+};
+
+
+window.openSpoilage=function(){view={screen:"spoilage",dept:view.dept,search:""};render()};
+window.backFromSpoilage=function(){view=session.role==="dept"?{screen:"dept",branch:session.branch,dept:session.dept,search:""}:(view.branch?{screen:"home",branch:view.branch,dept:null,search:""}:{screen:"branches",branch:null,dept:null,search:""});render()};
+function renderSpoilage(app){
+ const list=spoilageItems();
+ const rows=list.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+  return `<tr><td>${it.photo?`<img src="${it.photo}">`:"—"}</td><td>${displayName(it)}${statusBadge(it)}${approvalButtons(it)}${displayNote(it)}</td>
+  ${session.role!=="dept"?`<td>${branchName(it.branch)} — ${d?d.ar:""}</td>`:""}<td>${esc(it.expiry||"")}</td><td>${esc(it.qty||"")}</td>
+  <td>${canEdit()?`<button class="sec" onclick="editSpoilage('${it.id}')">${t("edit")}</button>
+      <button class="danger" onclick="delItem('${it.id}')">${t("del")}</button>`:""}</td></tr>`}).join("");
+ app.innerHTML=`
+  <div class="row" style="margin-bottom:12px"><button class="sec" onclick="backFromSpoilage()">← ${t("depts")}</button>
+  <button class="sec" onclick="logout()">${t("logout")}</button></div>
+  <h3>⚠️ ${t("spoilage")}</h3>
+  <p class="small">${session.role==="dept"?t("mySpoilage"):t("allSpoilage")}: ${list.length}</p>
+  ${list.length?`<table><tr><th>${t("photo")}</th><th>${t("name")}</th>${session.role!=="dept"?`<th>${t("deptCol")}</th>`:""}<th>${t("expiry")}</th><th>${t("qty")}</th><th></th></tr>${rows}</table>`
+   :`<div class="card">${t("emptySpoilage")}</div>`}
+  <div style="height:12px"></div>
+  ${session.role==="dept"?`<button class="warn" style="width:100%" onclick="editSpoilage(null)">➕ ${t("addSpoilage")}</button>`:""}
+  <p class="ok" id="msg"></p>`;
+}
+window.editSpoilage=function(id){
+ editing=id?items[id]:null;editPhoto=editing?editing.photo||"":"";
+ const it=editing||{name:"",expiry:"",qty:"",note:""};
+ $("#sheet").innerHTML=`
+  <h3>${id?t("edit"):t("addSpoilage")} — ${t("spoilage")}</h3>
+  <label>${t("photo")}</label>
+  <div id="photoPrev">${editPhoto?`<img src="${editPhoto}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}</div>
+  <div class="row">
+    <label class="card" style="text-align:center;cursor:pointer">📷 ${t("camera")}
+      <input type="file" accept="image/*" capture="environment" hidden onchange="pickPhoto(this)"></label>
+    <label class="card" style="text-align:center;cursor:pointer">🖼 ${t("gallery")}
+      <input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
+  </div>
+  <label>${t("name")}</label><input id="fName" value="${esc(it.name)}">
+  <label>${t("expiry")}</label><input id="fExpiry" type="date" value="${esc(it.expiry||"")}">
+  <label>${t("qty")}</label><input id="fQty" value="${esc(it.qty||"")}">
+  <label>${t("note")}</label><input id="fNote" value="${esc(it.note||"")}">
+  <p class="small" id="saveMsg"></p>
+  <div class="row"><button onclick="saveSpoilageForm()">${t("save")}</button>
+  <button class="sec" onclick="closeModal()">${t("cancel")}</button></div>`;
+ $("#modal").classList.add("open");
+};
+window.saveSpoilageForm=async function(){
+ const name=$("#fName").value.trim();if(!name)return;
+ $("#saveMsg").textContent=t("saving");
+ const from=session.role==="dept"?lang():"ar";
+ let nameAr=from==="ar"?name:await translateToAr(name,from);
+ const noteVal=$("#fNote").value.trim();
+ let noteAr=from==="ar"?noteVal:await translateToAr(noteVal,from);
+ const cur=editing?items[editing.id]:null;
+ const it={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+   kind:"spoilage",status:cur?cur.status||"":"",notifiedAt:cur?cur.notifiedAt||0:0,
+   branch:editing?editing.branch:session.branch,dept:editing?editing.dept:session.dept,name,nameAr:nameAr||"",lang:from,
+   expiry:$("#fExpiry").value,qty:$("#fQty").value.trim(),note:noteVal,noteAr:noteAr||"",photo:editPhoto};
+ if(it.photo&&JSON.stringify(it).length>55000)it.photo="";
+ await saveItem(it);closeModal();render();
+};
+
+/* ===== returns (قسم المرتجعات) =====
+   Like spoilage: each department records only its own returns
+   (photo, name, quantity, reason note). مسؤول الفرع approves
+   (never صاحب الحلال); after approval the return reaches
+   مسؤول المشتريات translated to Arabic. It stays as a reminder
+   until the department head deletes it, and deletion removes it
+   for everyone (same tombstone path as every item). */
+window.openReturns=function(){view={screen:"returns",branch:view.branch,dept:view.dept,search:""};render()};
+window.backFromReturns=function(){view=session.role==="dept"?{screen:"dept",branch:session.branch,dept:session.dept,search:""}
+ :(session.role==="purchasing"?{screen:"daily",branch:null,dept:null,search:""}
+ :(view.branch?{screen:"home",branch:view.branch,dept:null,search:""}:{screen:"branches",branch:null,dept:null,search:""}));render()};
+function renderReturns(app){
+ const list=returnsItems();
+ const rows=list.map(it=>{const d=DEPTS.find(x=>x.id===it.dept);
+  return `<tr><td>${it.photo?`<img src="${it.photo}">`:"—"}</td><td>${displayName(it)}${statusBadge(it)}${approvalButtons(it)}${displayNote(it)}</td>
+  ${session.role!=="dept"?`<td>${branchName(it.branch)} — ${d?d.ar:""}</td>`:""}<td>${esc(it.qty||"")}</td>
+  <td>${canEdit()?`<button class="sec" onclick="editReturns('${it.id}')">${t("edit")}</button>
+      <button class="danger" onclick="delItem('${it.id}')">${t("del")}</button>`:""}</td></tr>`}).join("");
+ app.innerHTML=`
+  <div class="row" style="margin-bottom:12px"><button class="sec" onclick="backFromReturns()">← ${t("depts")}</button>
+  <button class="sec" onclick="logout()">${t("logout")}</button></div>
+  <h3>↩️ ${t("returns")}</h3>
+  <p class="small">${session.role==="dept"?t("myReturns"):t("allReturns")}: ${list.length}</p>
+  ${list.length?`<table><tr><th>${t("photo")}</th><th>${t("name")}</th>${session.role!=="dept"?`<th>${t("deptCol")}</th>`:""}<th>${t("qty")}</th><th></th></tr>${rows}</table>`
+   :`<div class="card">${t("emptyReturns")}</div>`}
+  <div style="height:12px"></div>
+  ${session.role==="dept"?`<button style="width:100%;background:#6a1b9a" onclick="editReturns(null)">➕ ${t("addReturns")}</button>`:""}
+  <p class="ok" id="msg"></p>`;
+}
+window.editReturns=function(id){
+ editing=id?items[id]:null;editPhoto=editing?editing.photo||"":"";
+ const it=editing||{name:"",qty:"",note:""};
+ $("#sheet").innerHTML=`
+  <h3>${id?t("edit"):t("addReturns")} — ${t("returns")}</h3>
+  <label>${t("photo")}</label>
+  <div id="photoPrev">${editPhoto?`<img src="${editPhoto}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}</div>
+  <div class="row">
+    <label class="card" style="text-align:center;cursor:pointer">📷 ${t("camera")}
+      <input type="file" accept="image/*" capture="environment" hidden onchange="pickPhoto(this)"></label>
+    <label class="card" style="text-align:center;cursor:pointer">🖼 ${t("gallery")}
+      <input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
+  </div>
+  <label>${t("name")}</label><input id="fName" value="${esc(it.name)}">
+  <label>${t("qty")}</label><input id="fQty" value="${esc(it.qty||"")}">
+  <label>${t("reason")}</label><input id="fNote" value="${esc(it.note||"")}" placeholder="مثال: تاريخ قريب / سعر غالي">
+  <p class="small" id="saveMsg"></p>
+  <div class="row"><button onclick="saveReturnsForm()">${t("save")}</button>
+  <button class="sec" onclick="closeModal()">${t("cancel")}</button></div>`;
+ $("#modal").classList.add("open");
+};
+window.saveReturnsForm=async function(){
+ const name=$("#fName").value.trim();if(!name)return;
+ $("#saveMsg").textContent=t("saving");
+ const from=session.role==="dept"?lang():"ar";
+ let nameAr=from==="ar"?name:await translateToAr(name,from);
+ const noteVal=$("#fNote").value.trim();
+ let noteAr=from==="ar"?noteVal:await translateToAr(noteVal,from);
+ const cur=editing?items[editing.id]:null;
+ const it={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+   kind:"returns",status:cur?cur.status||"":"",notifiedAt:cur?cur.notifiedAt||0:0,
+   createdAt:cur?cur.createdAt||Date.now():Date.now(),
+   branch:editing?editing.branch:session.branch,dept:editing?editing.dept:session.dept,name,nameAr:nameAr||"",lang:from,
+   qty:$("#fQty").value.trim(),note:noteVal,noteAr:noteAr||"",photo:editPhoto};
+ if(it.photo&&JSON.stringify(it).length>55000)it.photo="";
+ await saveItem(it);closeModal();render();
+};
+
+/* ===== item editor ===== */
+let editing=null,editPhoto="";
+window.editItem=function(id){
+ editing=id?items[id]:null;editPhoto=editing?editing.photo||"":"";
+ const it=editing||{name:"",stock:"",order:""};
+ $("#sheet").innerHTML=`
+  <h3>${id?t("edit"):t("add")}</h3>
+  <label>${t("photo")}</label>
+  <div id="photoPrev">${editPhoto?`<img src="${editPhoto}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}</div>
+  <div class="row">
+    <label class="card" style="text-align:center;cursor:pointer">📷 ${t("camera")}
+      <input type="file" accept="image/*" capture="environment" hidden onchange="pickPhoto(this)"></label>
+    <label class="card" style="text-align:center;cursor:pointer">🖼 ${t("gallery")}
+      <input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
+  </div>
+  <label>${t("name")}</label><input id="fName" value="${esc(it.name)}">
+  <label>${t("stock")}</label><input id="fStock" inputmode="decimal" value="${esc(it.stock)}">
+  <label>${t("order")}</label><input id="fOrder" inputmode="decimal" value="${esc(it.order)}">
+  <p class="small" id="saveMsg"></p>
+  <div class="row"><button onclick="saveItemForm()">${t("save")}</button>
+  <button class="sec" onclick="closeModal()">${t("cancel")}</button></div>`;
+ $("#modal").classList.add("open");
+};
+window.closeModal=function(){$("#modal").classList.remove("open")};
+window.pickPhoto=function(inp){
+ const f=inp.files[0];if(!f)return;
+ const img=new Image();img.onload=()=>{
+  const max=240,sc=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");
+  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  editPhoto=c.toDataURL("image/jpeg",0.55);
+  $("#photoPrev").innerHTML=`<img src="${editPhoto}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`;
+ };img.src=URL.createObjectURL(f);
+};
+window.saveItemForm=async function(){
+ const name=$("#fName").value.trim();if(!name)return;
+ $("#saveMsg").textContent=t("saving");
+ const from=session.role==="dept"?lang():"ar";
+ let nameAr=from==="ar"?name:await translateToAr(name,from);
+ const cur=editing?items[editing.id]:null;
+ const it={...(editing||{}),...(cur?{status:cur.status,notifiedAt:cur.notifiedAt}:{}),
+   id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+   branch:view.branch,dept:view.dept,name,nameAr:nameAr||(editing?editing.nameAr||"":""),lang:from,
+   stock:$("#fStock").value.trim(),order:$("#fOrder").value.trim(),photo:editPhoto};
+ if(it.photo&&JSON.stringify(it).length>55000)it.photo="";
+ await saveItem(it);closeModal();render();
+};
+window.delItem=async function(id){
+ if(!confirm(t("confirmDel")))return;
+ /* Separate tombstone first: its own tag, so relays and other phones can
+    never reject the delete as older than the approval events. Then the
+    old-style item tombstone for any phone still on the previous link. */
+ await publish("item-del:"+id,{id,deleted:true,deletedAt:Date.now()});
+ await publish("item:"+id,{id,deleted:true,deletedAt:Date.now()});
+ render();
+};
+
+/* ===== owner panel ===== */
+function ownerPanel(){
+ const branchSections=allBranches().map(b=>{
+  const bs=B(b.id);
+  const pinRows=[["manager","مسؤول "+b.ar],...DEPTS.map(d=>[d.id,b.ar+" — "+d.ar])].map(([k,label])=>{
+   const val=k==="manager"?bs.managerPin:bs.pins[k];
+   return `<div class="switch"><span>${label}</span>
+   <span><input id="pin_${b.id}_${k}" value="${esc(val)}" maxlength="4" inputmode="numeric"
+     style="width:90px;display:inline-block;margin:0;text-align:center">
+   <button class="sec" onclick="setPin('${b.id}','${k}')">${t("save")}</button></span></div>`}).join("");
+  const deptRows=DEPTS.map(d=>`<div class="switch"><span>${b.ar} — ${d.ar}</span>
+   <button class="${bs.disabled[d.id]?"":"warn"}" onclick="toggleDept('${b.id}','${d.id}')">
+   ${bs.disabled[d.id]?t("enable"):t("disable")}</button></div>`).join("");
+  return `<h4>نظام نواقص ${b.ar}</h4>
+  <div class="switch"><span>رابط الفرع ${bs.active?"مفعّل ✓":"غير مفعّل"}</span>
+   <button class="${bs.active?"warn":""}" onclick="toggleBranchActive('${b.id}')">${bs.active?t("disable"):t("enable")}</button></div>
+  <div class="row"><button class="sec" onclick="copyBranchLink('${b.id}')">نسخ رابط ${b.ar}</button>
+  <button onclick="whatsBranchLink('${b.id}')">واتساب</button></div>
+  <p class="small" dir="ltr" style="word-break:break-all">${branchLink(b.id)}</p>
+  ${pinRows}
+  <div class="switch"><span>مسؤول ${b.ar}</span>
+   <button class="${bs.managerDisabled?"":"warn"}" onclick="toggleManager('${b.id}')">
+   ${bs.managerDisabled?t("enable"):t("disable")}</button></div>
+  ${deptRows}`;
+ }).join("<hr>");
+ const clientOpts=(settings.clients||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+ const clientRows=(settings.clients||[]).map(c=>{
+  const bs=allBranches().filter(b=>b.clientId===c.id);
+  return `<div class="switch"><span>🏢 <b>${esc(c.name)}</b> — ${bs.length} فرع: ${bs.map(b=>esc(b.ar)).join("، ")||"لا فروع"}</span>
+   <span><button class="sec" onclick="renameClient('${c.id}')">تعديل الاسم</button>
+   <button class="sec" onclick="addBranchPrompt('${c.id}')">➕ إضافة فرع</button></span></div>`}).join("");
+ const branchRows=allBranches().map(b=>`<div class="switch"><span>🏪 ${esc(b.ar)} <span class="small">(${esc(clientName(b.clientId))})</span></span>
+   <span><button class="sec" onclick="renameBranch('${b.id}')">تعديل الاسم</button>
+   <button class="sec" onclick="copyBranchLink('${b.id}')">نسخ الرابط</button></span></div>`).join("");
+ return `<div class="card" id="ownerDb" style="margin-top:16px"><h3>🛠️ قاعدة البيانات — لوحة صاحب النظام</h3>
+  <h4>🎨 الشعار والهوية</h4>
+  <div style="text-align:center">${settings.brand&&settings.brand.logo?`<img src="${settings.brand.logo}" style="width:110px;height:110px;border-radius:18px;object-fit:cover">`:'<p class="small">الشعار الحالي الافتراضي</p>'}</div>
+  <label>اسم العميل/المحل الظاهر في النظام</label>
+  <input id="brand_name" value="${esc(brandName())}">
+  <label>لون النظام</label>
+  <input id="brand_color" type="color" value="${esc((settings.brand&&settings.brand.color)||"#0b5e34")}">
+  <label>تغيير الشعار والأيقونة (صورة من الاستوديو)</label>
+  <input id="brand_logo" type="file" accept="image/*">
+  <div class="row"><button onclick="saveBrand()">💾 حفظ الشعار والهوية</button>
+  <button class="sec" onclick="removeLogo()">إرجاع الشعار الافتراضي</button></div>
+  <p class="small">يتعدل الشعار والاسم واللون في الواجهة كاملًا عند الكل، والأيقونة الجديدة تظهر عند تثبيت التطبيق من جديد. الأيقونة المثبتة قديمًا على الشاشة لا تتغير إلا بحذفها وإعادة التثبيت — هذا حدّ الجوال نفسه.</p>
+  <h4>🎨 شعار ولون كل فرع</h4>
+  <p class="small">كل فرع له شعاره ولونه لحاله — مثال: المنار أزرق، الرغامة أسود، السنابل أحمر — ويتعدل من عندك هنا ويظهر عند الكل.</p>
+  ${allBranches().map(b=>`<div class="card" style="border-top:6px solid ${branchColor(b.id)};margin-bottom:10px">
+   <div class="branchHead">${branchLogo(b.id)?`<img src="${branchLogo(b.id)}">`:`<span class="colorDot" style="background:${branchColor(b.id)};width:22px;height:22px"></span>`}
+   <b>${esc(b.ar)}</b> <span class="small">(${esc(clientName(b.clientId))})</span></div>
+   <label>لون الفرع</label>
+   <input id="bcolor_${b.id}" type="color" value="${esc(branchColor(b.id))}">
+   <label>شعار الفرع (صورة من الاستوديو)</label>
+   <input id="blogo_${b.id}" type="file" accept="image/*">
+   <div class="row"><button onclick="saveBranchBrand('${b.id}')">💾 حفظ شعار ولون ${esc(b.ar)}</button>
+   <button class="sec" onclick="removeBranchLogo('${b.id}')">إرجاع شعار الفرع الافتراضي</button></div></div>`).join("")}
+  <h4 id="subsDb">💳 قاعدة بيانات الاشتراكات</h4>
+  <p class="small">حدّد مهلة اشتراك كل عميل (مثال: دكان العطار سنة بألف ريال = 360 يوم). بعد انتهاء المدة يتوقف حساب العميل وفروعه حتى يجدد، وعند التجديد يفعّل على طول بمدة جديدة.</p>
+  ${(settings.clients||[]).map(c=>{const st=subStatus(c.id);const sub=st.sub;
+   return `<div class="card" style="margin-bottom:10px">
+   <div class="switch" style="border-top:0"><span>🏢 <b>${esc(c.name)}</b></span>${subBadge(c.id)}</div>
+   ${sub?`<table class="subs"><tr><th>المبلغ (ريال)</th><th>المدة (يوم)</th><th>البداية</th><th>النهاية</th></tr>
+   <tr><td>${esc(sub.amount)}</td><td>${esc(sub.days)}</td><td>${fmtDate(sub.start)}</td><td>${fmtDate(sub.end)}</td></tr></table>`
+   :`<p class="small">لا يوجد اشتراك محدد بعد — الحساب مفتوح حتى تحدد اشتراكًا.</p>`}
+   <div class="row" style="margin-top:8px">
+   <button class="sec" onclick="renewSub('${c.id}',360)">تجديد سنة (360 يوم)</button>
+   <button class="sec" onclick="renewSub('${c.id}',720)">سنتين (720)</button>
+   <button class="sec" onclick="renewSub('${c.id}',1080)">ثلاث سنوات (1080)</button></div>
+   <div class="row" style="margin-top:8px">
+   <button class="${c.subSuspended?"":"warn"}" onclick="toggleClientSuspend('${c.id}')">${c.subSuspended?"تفعيل الحساب":"إيقاف الحساب يدويًا"}</button></div>
+   </div>`}).join("")}
+  <label>تفعيل / تجديد اشتراك عميل</label>
+  <select id="sub_client">${clientOpts}</select>
+  <label>المبلغ (ريال)</label>
+  <input id="sub_amount" inputmode="decimal" placeholder="مثال: 1000">
+  <label>مدة الاشتراك (يوم)</label>
+  <input id="sub_days" inputmode="numeric" placeholder="مثال: 360">
+  <label>تاريخ بداية الاشتراك</label>
+  <input id="sub_start" type="date">
+  <div class="row"><button onclick="saveSubscription()">💳 تفعيل الاشتراك</button></div>
+  <h4>سجل الاشتراكات</h4>
+  ${subscriptions().length?`<table class="subs"><tr><th>العميل</th><th>المبلغ</th><th>المدة</th><th>البداية</th><th>النهاية</th></tr>
+   ${subscriptions().slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(x=>`<tr><td>${esc(clientName(x.clientId))}</td><td>${esc(x.amount)}</td><td>${esc(x.days)} يوم</td><td>${fmtDate(x.start)}</td><td>${fmtDate(x.end)}</td></tr>`).join("")}</table>`
+   :`<p class="small">لا توجد اشتراكات مسجلة بعد.</p>`}
+  <h4>🏢 العملاء والفروع</h4>
+  ${clientRows}
+  <label>إضافة عميل جديد في النظام الرئيسي</label>
+  <input id="new_client" placeholder="اسم العميل — مثال: دكان العطار">
+  <div class="row"><button onclick="addClient()">➕ إضافة عميل</button></div>
+  <label>إضافة فرع لعميل</label>
+  <select id="branch_client">${clientOpts}</select>
+  <input id="new_branch" placeholder="اسم الفرع — مثال: فرع المنار">
+  <div class="row"><button onclick="addBranchFromForm()">➕ إضافة فرع جاهز</button></div>
+  ${branchRows}
+  <p class="small">الفرع الجديد جاهز على طول: رابط خاص، مسؤول فرع، الأقسام الستة، التوالف، الترجمة، ورموزه تحت في قسم الرموز — بدون أي تعديل في الكود.</p>
+  <h4>🔐 كلمات المرور والرموز للشباب كامل</h4>
+  <div class="switch"><span>رمز المؤسس</span>
+   <span><input id="pin_founder" value="${esc(settings.founderPin)}" maxlength="4" inputmode="numeric"
+     style="width:90px;display:inline-block;margin:0;text-align:center">
+   <button class="sec" onclick="setFounderPin()">${t("save")}</button></span></div>
+  <div class="switch"><span>رمز صاحب الحلال</span>
+   <span><input id="pin_halal" value="${esc(settings.halalPin)}" maxlength="4" inputmode="numeric"
+     style="width:90px;display:inline-block;margin:0;text-align:center">
+   <button class="sec" onclick="setRolePin('halalPin','pin_halal')">${t("save")}</button></span></div>
+  <div class="switch"><span>رمز مسؤول المشتريات</span>
+   <span><input id="pin_purchasing" value="${esc(settings.purchasingPin)}" maxlength="4" inputmode="numeric"
+     style="width:90px;display:inline-block;margin:0;text-align:center">
+   <button class="sec" onclick="setRolePin('purchasingPin','pin_purchasing')">${t("save")}</button></span></div>
+  <div class="switch"><span>حساب صاحب الحلال ${settings.halalDisabled?"موقوف":"مفعّل ✓"}</span>
+   <button class="${settings.halalDisabled?"":"warn"}" onclick="toggleRole('halalDisabled')">${settings.halalDisabled?t("enable"):t("disable")}</button></div>
+  <div class="switch"><span>حساب مسؤول المشتريات ${settings.purchasingDisabled?"موقوف":"مفعّل ✓"}</span>
+   <button class="${settings.purchasingDisabled?"":"warn"}" onclick="toggleRole('purchasingDisabled')">${settings.purchasingDisabled?t("enable"):t("disable")}</button></div>
+  ${branchSections}
+  <div style="height:10px"></div>
+  ${settings.systemStopped
+    ?`<button style="width:100%" onclick="toggleSystem()">${t("startSystem")}</button>`
+    :`<button class="danger" style="width:100%" onclick="toggleSystem()">${t("stopSystem")}</button>`}
+ </div>`;
+}
+const slugId=prefix=>prefix+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+window.saveBrand=async function(){
+ const name=$("#brand_name").value.trim();if(name)settings.brand.name=name;
+ settings.brand.color=$("#brand_color").value||"#0b5e34";
+ const f=$("#brand_logo").files&&$("#brand_logo").files[0];
+ if(f){
+  settings.brand.logo=await new Promise((res,rej)=>{
+   const img=new Image();const url=URL.createObjectURL(f);
+   img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=512;
+    const x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,512,512);
+    const sc=Math.max(512/img.width,512/img.height);
+    x.drawImage(img,(512-img.width*sc)/2,(512-img.height*sc)/2,img.width*sc,img.height*sc);
+    URL.revokeObjectURL(url);res(c.toDataURL("image/png"))};
+   img.onerror=rej;img.src=url});
+ }
+ await saveSettings();render();alert("تم حفظ الشعار والهوية ✓")};
+window.removeLogo=async function(){settings.brand.logo="";await saveSettings();render()};
+window.addClient=async function(){
+ const name=$("#new_client").value.trim();if(!name){alert("اكتب اسم العميل");return}
+ settings.clients.push({id:slugId("client"),name});await saveSettings();render();
+ alert("تمت إضافة العميل "+name+" ✓ أضف له فرعًا من تحت")};
+window.renameClient=async function(id){
+ const c=settings.clients.find(x=>x.id===id);if(!c)return;
+ const name=prompt("اسم العميل",c.name);if(!name||!name.trim())return;
+ c.name=name.trim();await saveSettings();render()};
+async function createBranch(clientId,name){
+ const id=slugId("branch");
+ settings.branchList.push({id,ar:name,clientId,color:"#0b5e34",logo:""});
+ settings.branches[id]=branchDef();
+ await saveSettings();render();
+ alert("تمت إضافة "+name+" ✓ رابطه جاهز في روابط الفروع ورموزه في قسم الرموز");
+}
+window.addBranchPrompt=async function(clientId){
+ const name=prompt("اسم الفرع الجديد");if(!name||!name.trim())return;
+ await createBranch(clientId,name.trim())};
+window.addBranchFromForm=async function(){
+ const name=$("#new_branch").value.trim();if(!name){alert("اكتب اسم الفرع");return}
+ await createBranch($("#branch_client").value,name)};
+window.renameBranch=async function(id){
+ const b=allBranches().find(x=>x.id===id);if(!b)return;
+ const name=prompt("اسم الفرع",b.ar);if(!name||!name.trim())return;
+ b.ar=name.trim();await saveSettings();render()};
+window.saveBranchBrand=async function(id){
+ const b=allBranches().find(x=>x.id===id);if(!b)return;
+ b.color=document.getElementById("bcolor_"+id).value||branchColor(id);
+ const f=document.getElementById("blogo_"+id).files&&document.getElementById("blogo_"+id).files[0];
+ if(f){
+  b.logo=await new Promise((res,rej)=>{
+   const img=new Image();const url=URL.createObjectURL(f);
+   img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=512;
+    const x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,512,512);
+    const sc=Math.max(512/img.width,512/img.height);
+    x.drawImage(img,(512-img.width*sc)/2,(512-img.height*sc)/2,img.width*sc,img.height*sc);
+    URL.revokeObjectURL(url);res(c.toDataURL("image/png"))};
+   img.onerror=rej;img.src=url});
+ }
+ await saveSettings();render();alert("تم حفظ شعار ولون "+b.ar+" ✓")};
+window.removeBranchLogo=async function(id){
+ const b=allBranches().find(x=>x.id===id);if(!b)return;
+ b.logo="";await saveSettings();render()};
+async function addSubscription(clientId,amount,days,startTs){
+ const sub={id:slugId("sub"),clientId,amount:amount||0,days,
+   start:startTs,end:startTs+days*86400000,createdAt:Date.now()};
+ subscriptions().push(sub);
+ const c=(settings.clients||[]).find(x=>x.id===clientId);
+ if(c)c.subSuspended=false;
+ await saveSettings();render();
+ return sub;
+}
+window.saveSubscription=async function(){
+ const clientId=$("#sub_client").value;
+ const amount=parseFloat($("#sub_amount").value)||0;
+ const days=parseInt($("#sub_days").value,10);
+ if(!days||days<1){alert("اكتب مدة الاشتراك بالأيام — مثال: 360");return}
+ const startVal=$("#sub_start").value;
+ const startTs=startVal?new Date(startVal+"T00:00:00").getTime():Date.now();
+ const sub=await addSubscription(clientId,amount,days,startTs);
+ alert("تم تفعيل اشتراك "+clientName(clientId)+" ✓\nمن "+fmtDate(sub.start)+" إلى "+fmtDate(sub.end))};
+window.renewSub=async function(clientId,days){
+ const amount=parseFloat(prompt("مبلغ التجديد (ريال) — اتركه فاضي إذا بدون مبلغ",""))||0;
+ const cur=clientSub(clientId);
+ const startTs=cur&&cur.end>Date.now()?cur.end:Date.now();
+ const sub=await addSubscription(clientId,amount,days,startTs);
+ alert("تم تجديد اشتراك "+clientName(clientId)+" ✓\nينتهي "+fmtDate(sub.end))};
+window.toggleClientSuspend=async function(clientId){
+ const c=(settings.clients||[]).find(x=>x.id===clientId);if(!c)return;
+ c.subSuspended=!c.subSuspended;await saveSettings();render()};
+window.toggleRole=async function(k){settings[k]=!settings[k];await saveSettings();render()};
+window.setRolePin=async function(k,id){const v=$("#"+id).value.trim();
+ if(!/^\d{4}$/.test(v)){alert("4");return}settings[k]=v;await saveSettings();render()};
+window.setFounderPin=async function(){const v=$("#pin_founder").value.trim();
+ if(!/^\d{4}$/.test(v)){alert("4");return}settings.founderPin=v;await saveSettings();render()};
+window.setPin=async function(branch,k){const v=$("#pin_"+branch+"_"+k).value.trim();
+ if(!/^\d{4}$/.test(v)){alert("4");return}
+ if(k==="manager")B(branch).managerPin=v;else B(branch).pins[k]=v;
+ await saveSettings();render()};
+window.toggleDept=async function(branch,id){B(branch).disabled[id]=!B(branch).disabled[id];await saveSettings();render()};
+window.toggleManager=async function(branch){B(branch).managerDisabled=!B(branch).managerDisabled;await saveSettings();render()};
+window.toggleBranchActive=async function(branch){B(branch).active=!B(branch).active;await saveSettings();render()};
+window.toggleSystem=async function(){settings.systemStopped=!settings.systemStopped;await saveSettings();render()};
+
+/* ===== boot ===== */
+(async()=>{
+ await loadLocalState().catch(()=>{localReady=true});
+ await initKeys();
+ render();
+ connect();
+ flushOutbox(true);
+ let tick=0;
+ setInterval(()=>{
+  tick++;
+  if(navigator.onLine===false){renderSub();return}
+  if(!sockets.some(ws=>ws.readyState===1))connect();
+  flushOutbox(false);
+  if(tick%12===0)refreshSync(true);
+  renderSub();
+ },5000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSync()});
+ window.addEventListener("online",()=>{refreshSync();ensureTranslations()});
+ window.addEventListener("offline",renderSub);
+ window.addEventListener("focus",refreshSync);
+ if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}catch{}}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+})();
+</script>
+</body>
+</html>
